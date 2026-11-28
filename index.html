@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Klinker &amp; Çimento Mineraloji Atlası • Proses, Kalite &amp; Petrografi</title>
+  <title>Klinker &amp; Çimento Mineraloji Atlası • Proses, Kalite &amp; Ono Mikroskopisi</title>
   <link rel="stylesheet" href="./styles.css" />
   <script async src="https://unpkg.com/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
   <script type="importmap">
@@ -42,14 +42,14 @@
         </div>
         <div class="brand-copy">
           <div class="brand-name" id="brand-name">Klinker &amp; Çimento Mineraloji Atlası</div>
-          <div class="brand-edition" id="brand-edition">Proses · Kalite · Petrografi &amp; Ono</div>
+          <div class="brand-edition" id="brand-edition">Proses · Kalite · Ono Mikroskopisi</div>
         </div>
       </div>
 
       <div class="topbar-actions" role="toolbar" aria-label="Kokpit Modları">
         <button class="pill-btn" id="btn-ono-mode" aria-pressed="false">
           <span class="pill-dot"></span>
-          <span id="lbl-ono-mode">2D Parlatılmış Kesit</span>
+          <span id="lbl-ono-mode">2D Ono Mikroskop</span>
         </button>
         <button class="pill-btn" id="btn-explode" aria-pressed="false">
           <span id="lbl-explode">Faz Ayrıştır</span>
@@ -85,7 +85,7 @@
         </label>
         <div class="ono-scale-bar">
           <div class="scale-rule"></div>
-          <span id="lbl-ono-scale">50 µm · Parlatılmış Kesit (HF Buharı / Nital Dağlama)</span>
+          <span id="lbl-ono-scale">50 µm (HF Buharı / Nital Dağlama)</span>
         </div>
       </div>
       <div class="ono-legend" id="ono-legend"></div>
@@ -97,7 +97,7 @@
         <div>
           <div class="info-kicker" id="info-tag">Numune • 01</div>
           <h1 id="info-title">İdeal Portland Klinkeri</h1>
-          <p id="info-subtitle">CEM I 42.5 R · Optimize Fırın &amp; Ani Soğutma</p>
+          <p id="info-subtitle">CEM I 42.5 R · Optimize Fırın &amp; Hızlı Soğutma</p>
         </div>
         <button id="info-toggle" aria-label="Detaylı petrografi bilgisini aç" aria-expanded="false">
           <span>i</span>
@@ -118,7 +118,7 @@
       <div id="info-body">
         <p id="info-copy"></p>
         <div class="info-grid">
-          <div class="info-row"><span id="lbl-morph">Petrografi</span><strong id="info-morphology"></strong></div>
+          <div class="info-row"><span id="lbl-morph">Ono Morfoloji</span><strong id="info-morphology"></strong></div>
           <div class="info-row"><span id="lbl-proc">Proses İzi</span><strong id="info-process"></strong></div>
           <div class="info-row"><span id="lbl-qual">Kalite Etkisi</span><strong id="info-quality"></strong></div>
         </div>
@@ -159,7 +159,7 @@
             <span class="callout-detail-badge" id="callout-detail-badge"></span>
             <h3 id="callout-detail-title"></h3>
           </div>
-          <button id="callout-detail-close" aria-label="Close">×</button>
+          <button id="callout-detail-close" aria-label="Kapat">×</button>
         </div>
         <p id="callout-detail-copy"></p>
         <div class="callout-detail-link" id="callout-detail-link"></div>
@@ -173,7 +173,7 @@
           <h2 id="sim-title">Proses, Kimya &amp; Kalite Simülatörü</h2>
           <p id="sim-subtitle">Gerçek zamanlı Bogue + Ono + fabrika KPI öngörüsü</p>
         </div>
-        <button class="drawer-close" id="sim-close" aria-label="Close">×</button>
+        <button class="drawer-close" id="sim-close" aria-label="Kapat">×</button>
       </div>
 
       <div class="drawer-scroll">
@@ -183,8 +183,16 @@
         </div>
 
         <div class="drawer-section">
+          <div class="section-label" id="sim-basis-label">Hesap Tabanı</div>
           <div class="mode-tabs" role="tablist">
-            <button class="mode-tab active" id="tab-moduli" role="tab" aria-selected="true">Modüller (LSF · SM · ALM)</button>
+            <button class="mode-tab active" id="tab-basis-clinker" role="tab" aria-selected="true">Klinker</button>
+            <button class="mode-tab" id="tab-basis-cement" role="tab" aria-selected="false">Çimento (ASTM)</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" id="tab-moduli" role="tab" aria-selected="true">Modüller (LSF · SM · AM)</button>
             <button class="mode-tab" id="tab-oxides" role="tab" aria-selected="false">XRF Oksit %</button>
           </div>
           <div class="section-label" id="sim-chem-label">Klinker Kimyası</div>
@@ -216,20 +224,20 @@
       </div>
     </aside>
 
-    <!-- Collapsible Plant Troubleshooting Academy Drawer -->
+    <!-- Collapsible Case Academy Drawer -->
     <aside id="academy-panel" class="side-drawer" aria-hidden="true">
       <div class="drawer-head">
         <div>
-          <h2 id="acad-title">Fabrika Arıza Teşhis Akademisi</h2>
-          <p id="acad-subtitle">Gerçek vardiya verisini 3D &amp; 2D Parlatılmış Kesitte incele</p>
+          <h2 id="acad-title">Vaka Akademisi</h2>
+          <p id="acad-subtitle">Gerçek vardiya verisini 3D &amp; 2D Ono mikroskopunda incele</p>
         </div>
-        <button class="drawer-close" id="acad-close" aria-label="Close">×</button>
+        <button class="drawer-close" id="acad-close" aria-label="Kapat">×</button>
       </div>
 
       <div class="drawer-scroll">
         <div class="academy-score-bar">
           <span id="acad-score-label">Tamamlanan Vaka</span>
-          <strong id="acad-score-val">0 / 4</strong>
+          <strong id="acad-score-val">0 / 10</strong>
         </div>
 
         <div class="academy-tabs" id="academy-tabs"></div>
@@ -243,7 +251,7 @@
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="meth-title">
         <div class="drawer-head">
           <h2 id="meth-title">Bilimsel Metodoloji, Referanslar &amp; Lisans</h2>
-          <button class="drawer-close" id="meth-close" aria-label="Close">×</button>
+          <button class="drawer-close" id="meth-close" aria-label="Kapat">×</button>
         </div>
         <div class="modal-body" id="meth-body"></div>
       </div>
@@ -275,7 +283,7 @@
     </nav>
 
     <div class="morph-state"><span class="state-signal"></span><span id="state-copy">Kristal alan hareketi aktif</span></div>
-    <div id="interaction-hint">Sürükle: döndür · Tekerlek: yakınlaş<br />← →: numune · M: Kesit · E: faz ayır · Boşluk: duraklat</div>
+    <div id="interaction-hint">Sürükle: döndür · Tekerlek: yakınlaş<br />← →: numune · M: Ono · E: faz ayır · Boşluk: duraklat</div>
   </main>
 
   <script type="module" src="./src/app.js"></script>

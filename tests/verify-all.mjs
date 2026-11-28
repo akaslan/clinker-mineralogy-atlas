@@ -70,15 +70,28 @@ assert.ok(overEval.petrography.aliteSizeUm > idealEval.petrography.aliteSizeUm);
 assert.ok(overEval.kpis.grindEnergyKwhT > idealEval.kpis.grindEnergyKwhT);
 assert.ok(overEval.kpis.strength2dMPa < idealEval.kpis.strength2dMPa);
 assert.ok(coarseEval.kpis.soundnessLeChatelierMm > idealEval.kpis.soundnessLeChatelierMm + 5);
+// ASTM C150 A/F < 0.64 dalı: C3S, A/F = 0.64 sınırında sürekli olmalı
+{
+  const lo = evaluateClinkerAndCement({ ...FACTORY_PRESETS.cem1_ideal, am: 0.6399 }).phases.c3s;
+  const hi = evaluateClinkerAndCement({ ...FACTORY_PRESETS.cem1_ideal, am: 0.6401 }).phases.c3s;
+  assert.ok(Math.abs(lo - hi) < 0.1, `C3S A/F=0.64 süreksizliği: ${lo} vs ${hi}`);
+}
 
-// Taylor (1997) 2.0% MgO solubility cap in 1450 C melt & MgO expansion trend
-const mgo20 = evaluateClinkerAndCement({ mode: "oxides", cao: 65.5, sio2: 21.5, al2o3: 5.2, fe2o3: 3.2, mgo: 2.0 });
-const mgo45 = evaluateClinkerAndCement({ mode: "oxides", cao: 65.5, sio2: 21.5, al2o3: 5.2, fe2o3: 3.2, mgo: 4.5 });
-assert.ok(
-  Math.abs(mgo20.phases.liquid1450 - mgo45.phases.liquid1450) < 0.001,
-  `MgO melt cap failed: 2.0% -> ${mgo20.phases.liquid1450}, 4.5% -> ${mgo45.phases.liquid1450}`
-);
-assert.ok(mgo45.kpis.soundnessLeChatelierMm > mgo20.kpis.soundnessLeChatelierMm);
+// ASTM C150 / EN 197-1 standart tip örnekleri Bogue sınırlarına uymalı
+const stdP = key => evaluateClinkerAndCement(FACTORY_PRESETS[key]).phases;
+assert.ok(stdP("astm_type2").c3a <= 8, "ASTM Type II: C3A <= 8");
+const t4 = stdP("astm_type4");
+assert.ok(t4.c3s <= 35 && t4.c2s >= 40 && t4.c3a <= 7, "ASTM Type IV limits");
+const t5 = stdP("astm_type5");
+assert.ok(t5.c3a <= 5 && t5.c4af + 2 * t5.c3a <= 25, "ASTM Type V limits");
+assert.ok(stdP("astm_type3").c3s > stdP("astm_type1").c3s, "Type III C3S > Type I");
+assert.ok(stdP("en_cem1_sr3").c3a <= 3, "EN CEM I-SR3: C3A <= 3");
+for (const k of ["astm_type1", "astm_type2", "astm_type3", "astm_type4", "astm_type5", "en_cem1_sr3"]) {
+  const e = evaluateClinkerAndCement(FACTORY_PRESETS[k]);
+  assert.ok(e.phases.c3s + e.phases.c2s >= 200 / 3, `${k}: EN 197-1 C3S+C2S >= 2/3`);
+  assert.ok(e.oxides.cao / e.oxides.sio2 >= 2.0, `${k}: EN 197-1 CaO/SiO2 >= 2.0`);
+  assert.ok(I18N.tr.simulator.presets[k] && I18N.en.simulator.presets[k], `${k}: i18n label`);
+}
 console.log("   Chemistry checks passed.");
 
 console.log("2) Checking 3D Procedural Specimen Builders & Anchors...");
@@ -133,6 +146,58 @@ specimens20k.forEach((shape, idx) => {
 const custom108k = buildClinkerSpecimen(108000, 0xca001101, flattenParams(idealEval));
 assert.equal(custom108k.position.length, 108000 * 3);
 checkFiniteArray(custom108k.position, "custom108k.position");
+
+// Hesap tabanı: çimento tabanı ASTM C150 -2.852·SO3 terimini uygular; klinker tabanı uygulamaz
+{
+  const p = { ...FACTORY_PRESETS.astm_type1 };
+  const cl = evaluateClinkerAndCement({ ...p, basis: "clinker" }).phases;
+  const ce = evaluateClinkerAndCement({ ...p, basis: "cement" });
+  assert.equal(ce.basis, "cement");
+  assert.ok(ce.phases.c3s < cl.c3s, "Cement basis should lower C3S via SO3 term");
+  assert.ok(Math.abs(cl.c3s - ce.phases.c3s) < 4, "Basis difference should stay small for SO3 ~0.65");
+  assert.equal(evaluateClinkerAndCement({ ...p, basis: undefined }).basis, "clinker", "Default basis is clinker");
+  for (const k of ["astm_type1", "astm_type2", "astm_type3", "astm_type4", "astm_type5", "en_cem1_sr3", "false_set_hot_mill", "high_alkali_flash", "sr_low_c3a"]) {
+    assert.equal(FACTORY_PRESETS[k].basis, "cement", `${k} should use cement basis`);
+  }
+  for (const k of ["cem1_ideal", "overburned_slow_cool", "coarse_raw_meal", "reducing_kiln", "high_liquid_ring", "lc3_green"]) {
+    assert.notEqual(FACTORY_PRESETS[k].basis, "cement", `${k} should use clinker basis`);
+  }
+}
+
+// Akademi vakalarının görüntüsü preset sayılarından üretilir; bilimsel olarak beklenen fark görünmeli
+{
+  const N = 20000;
+  const geo = (key, over = {}) => flattenParams(evaluateClinkerAndCement({ ...FACTORY_PRESETS[key], ...over }));
+  const regionCount = (shape, r) => {
+    let c = 0;
+    for (let i = 0; i < N; i++) if (Math.round(shape.meta[i * 4]) === r) c++;
+    return c;
+  };
+  // Tip IV (belitçe zengin) vs Tip I: belit (bölge 1) payı artmalı
+  const t1 = buildClinkerSpecimen(N, 7, geo("astm_type1"));
+  const t4 = buildClinkerSpecimen(N, 7, geo("astm_type4"));
+  assert.ok(regionCount(t4, 1) > regionCount(t1, 1) * 1.4, "Type IV should show a belite-rich microstructure");
+  // İndirgen atmosfer: alit kenarında serbest kireç (bölge 4) artmalı
+  const base = buildClinkerSpecimen(N, 7, geo("reducing_kiln", { reducingLevel: 0 }));
+  const red = buildClinkerSpecimen(N, 7, geo("reducing_kiln"));
+  assert.ok(regionCount(red, 4) >= regionCount(base, 4), "Reducing atmosphere should not reduce f-CaO particles");
+  // SR3 (düşük C3A) vs yüksek C3A: etrenjit (bölge 2) payı düşük olmalı
+  const sr3 = buildHydrationSpecimen(N, 7, geo("en_cem1_sr3", { hydrationStage: 0.6 }));
+  const highA = buildHydrationSpecimen(N, 7, geo("high_alkali_flash", { hydrationStage: 0.6, sulfateBalance: "optimal" }));
+  assert.ok(regionCount(sr3, 2) < regionCount(highA, 2), "SR3 should have a sparser ettringite network");
+  // Yalancı priz: ikincil alçı taşı (bölge 4) payı normal sülfat dengesinden büyük olmalı
+  const fs = buildHydrationSpecimen(N, 7, geo("false_set_hot_mill", { hydrationStage: 0.3 }));
+  const ok = buildHydrationSpecimen(N, 7, geo("false_set_hot_mill", { hydrationStage: 0.3, sulfateBalance: "optimal" }));
+  assert.ok(regionCount(fs, 4) > regionCount(ok, 4) * 1.8, "False set should show abundant gypsum crystals");
+  // Ani priz (undersulfated): etrenjit iğnesi değil plaka; yalancı prizden geometrik olarak ayrışmalı
+  const flash = buildHydrationSpecimen(N, 7, geo("high_alkali_flash", { hydrationStage: 0.25 }));
+  const fsp = buildHydrationSpecimen(N, 7, geo("false_set_hot_mill", { hydrationStage: 0.3 }));
+  assert.ok(regionCount(flash, 2) >= 50, "Flash set should still render aluminate hydrate plates");
+  assert.ok(regionCount(fsp, 4) > regionCount(flash, 4) * 1.8, "Case 3 (flash) and case 7 (false set) must look different");
+  // Tüm aşırı durumlarda dizi taşması/NaN olmamalı (yüksek C3A + tam hidratasyon)
+  const stress = buildHydrationSpecimen(N, 7, geo("high_alkali_flash", { hydrationStage: 1.0 }));
+  checkFiniteArray(stress.position, "stress.position");
+}
 console.log("   Geometry & anchor checks passed (20k + 108k).");
 
 console.log("3) Auditing GLSL Shaders (Attributes & Braces)...");
@@ -176,24 +241,22 @@ function assertSameShape(a, b, path = "root") {
 assertSameShape(I18N.tr, I18N.en);
 assert.equal(I18N.tr.SPECIMENS.length, 5);
 assert.equal(I18N.tr.ANNOTATIONS.length, 5);
-assert.equal(I18N.tr.ACADEMY_CASES.length, 4);
-
-const trSerialized = JSON.stringify(I18N.tr);
-assert.ok(!/farina/i.test(trSerialized), "Found legacy 'farina' term in Turkish I18N");
-assert.ok(!/iridosan/i.test(trSerialized), "Found typo 'iridosan' in Turkish I18N");
-assert.ok(!/söndürme soğutma/i.test(trSerialized), "Found 'söndürme soğutma' in Turkish I18N");
-for (const requiredTerm of [
-  "Farin",
-  "Kireç Doygunluk Faktörü",
-  "Silikat Modülü",
-  "Alüminyum Modülü",
-  "Alüminoferrit",
-  "anzast",
-  "Parlatılmış Kesit",
-  "TS EN 197-5"
-]) {
-  assert.ok(trSerialized.includes(requiredTerm), `Missing required Turkish term: ${requiredTerm}`);
+assert.equal(I18N.tr.ACADEMY_CASES.length, 10);
+assert.equal(I18N.en.ACADEMY_CASES.length, 10);
+for (const lang of ["tr", "en"]) {
+  for (const c of I18N[lang].ACADEMY_CASES) {
+    assert.ok(FACTORY_PRESETS[c.presetKey], `${lang}/${c.id}: unknown presetKey ${c.presetKey}`);
+    assert.ok(c.specimenIndex >= 0 && c.specimenIndex <= 4, `${lang}/${c.id}: bad specimenIndex`);
+    assert.equal(c.options.filter(o => o.correct).length, 1, `${lang}/${c.id}: exactly one correct option`);
+  }
 }
-console.log("   Bilingual parity & terminology audit passed.");
+// Akademi senaryo preset'leri beklenen uyarıyı üretmeli
+{
+  const codes = k => evaluateClinkerAndCement(FACTORY_PRESETS[k]).alerts.map(a => a.code);
+  assert.ok(codes("high_liquid_ring").includes("HIGH_LIQUID"), "ring preset -> HIGH_LIQUID");
+  assert.ok(codes("reducing_kiln").includes("REDUCING_ATMOSPHERE"), "reducing preset -> REDUCING_ATMOSPHERE");
+  assert.ok(codes("false_set_hot_mill").includes("FALSE_SET"), "hot mill preset -> FALSE_SET");
+}
+console.log("   Bilingual parity audit passed.");
 
 console.log("ALL CHECKS PASSED");

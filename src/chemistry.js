@@ -3,10 +3,12 @@
  * and kiln/mill KPI calculation engine.
  *
  * Scientific basis:
- * - Bogue (1929) & ASTM C150 effective CaO sulfate partitioning
- * - Lea & Parker (1935) Lime Saturation Factor & 1450 °C Liquid Phase
- * - Ono (1981) Optical Microscopy Clinker Assessment
- * - Taylor (1997) Cement Chemistry; Campbell (1999) Microscopical Examination
+ * - ASTM C150/C150M Annex A1 (Bogue potential phase calculation), Tables 1-2
+ * - EN 197-1 clause 5.2.1 (clinker requirements, SR classes); EN 196-2
+ * - Hewlett & Liska (2019) Lea's Chemistry of Cement and Concrete; Taylor (1997)
+ *   Cement Chemistry (LSF and 1450 °C liquid phase relations)
+ * - Stutzman et al. (2014) CCR 61-62: Bogue uncertainty
+ * - Ono (1981) / Campbell (1999) Optical microscopy clinker assessment (method origin)
  */
 
 export function clamp(value, min, max) {
@@ -81,11 +83,13 @@ export function computeModuliFromOxides({
  */
 export function evaluateClinkerAndCement(rawInput = {}) {
   const mode = rawInput.mode === "oxides" ? "oxides" : "moduli";
+  // Hesap tabanı: "clinker" (varsayılan) veya "cement" (ASTM C150 Annex A1 çimento formülü)
+  const basis = rawInput.basis === "cement" ? "cement" : "clinker";
   const freeCaOInput = clamp(Number(rawInput.freeCaO ?? 0.9), 0, 8.0);
   const mgo = clamp(Number(rawInput.mgo ?? 1.9), 0, 7.0);
   const so3 = clamp(Number(rawInput.so3 ?? 0.65), 0, 3.0);
   const na2oeq = clamp(Number(rawInput.na2oeq ?? 0.62), 0, 2.2);
-  const minors = Number(rawInput.minors ?? 0.4);
+  const minors = clamp(Number(rawInput.minors ?? 0.4), 0, 3.0);
 
   let oxides;
   let moduli;
@@ -130,20 +134,27 @@ export function evaluateClinkerAndCement(rawInput = {}) {
   const scmPercent = clamp(Number(rawInput.scmPercent ?? 0), 0, 50);
 
   // Effective CaO after subtracting Free CaO and sulfate-bound CaO
+  // Klinker tabanı: SO3'ün alkalilere bağlanan kısmı CaO'dan düşülmez, kalan kısım CaSO4 sayılır.
+  // Çimento tabanı (ASTM C150 Annex A1): SO3'ün tamamı CaSO4 (alçı taşı) kabul edilir ve C3S
+  // formülünde doğrudan -2.852·SO3 terimi olarak yer alır.
   const so3Alk = Math.min(oxides.so3, 1.292 * oxides.na2oeq);
   const so3Ca = Math.max(0, oxides.so3 - so3Alk);
-  const caoEff = Math.max(0, oxides.cao - oxides.freeCaO - 0.700 * so3Ca);
+  const caoEff =
+    basis === "cement"
+      ? Math.max(0, oxides.cao - oxides.freeCaO)
+      : Math.max(0, oxides.cao - oxides.freeCaO - 0.700 * so3Ca);
+  const so3Term = basis === "cement" ? 2.852 * oxides.so3 : 0;
 
+  // ASTM C150-18 Annex A1: A/F < 0.64 iken C3S katsayıları değişir
+  // (-4.479·Al2O3, -2.859·Fe2O3); A/F = 0.64'te iki formül süreklidir.
+  // Kaynak doğrulaması: Gemini + Perplexity + ASTM C150 (ücretli, resmî metin kontrol edilmeli).
+  const lowAM = moduli.am < 0.64;
   let c3sBase =
-    moduli.am >= 0.64
-      ? 4.0710 * caoEff -
-        7.6024 * oxides.sio2 -
-        6.7187 * oxides.al2o3 -
-        1.4297 * oxides.fe2o3
-      : 4.0710 * caoEff -
-        7.6024 * oxides.sio2 -
-        4.479 * oxides.al2o3 -
-        2.859 * oxides.fe2o3;
+    4.0710 * caoEff -
+    7.6024 * oxides.sio2 -
+    (lowAM ? 4.479 : 6.7187) * oxides.al2o3 -
+    (lowAM ? 2.859 : 1.4297) * oxides.fe2o3 -
+    so3Term;
   let c2sBase = 2.8675 * oxides.sio2 - 0.7544 * c3sBase;
 
   let overlimed = false;
@@ -169,11 +180,13 @@ export function evaluateClinkerAndCement(rawInput = {}) {
       ? 3.0432 * oxides.fe2o3
       : 2.100 * oxides.al2o3 + 1.702 * oxides.fe2o3;
 
-  // Lea & Parker Liquid Phase at 1450 °C (MgO solubility capped at 2.0% per Taylor 1997)
+  // Lea & Parker sıvı faz, 1450 °C: 3.0·A + 2.25·F + MgO + K2O + Na2O.
+  // (1400 °C için katsayılar 2.95 / 2.20'dir.) Kaynaklarda MgO terimi en fazla
+  // ~%2 MgO için tanımlı; bu modelde MgO sınırsız eklenir (bilinen sadeleştirme).
   const liquid1450 =
     3.00 * oxides.al2o3 +
     2.25 * oxides.fe2o3 +
-    Math.min(oxides.mgo, 2.0) +
+    oxides.mgo +
     oxides.na2oeq;
 
   // Process adjustments: kiln CO reducing conditions & slow cooling C3S -> C2S + f-CaO resorption
@@ -393,6 +406,7 @@ export function evaluateClinkerAndCement(rawInput = {}) {
       settingDiagnosis,
       co2KgPerTon
     },
+    basis,
     process: {
       heatingRate,
       burningTemp,
@@ -464,6 +478,7 @@ export const FACTORY_PRESETS = {
     scmPercent: 0
   },
   sr_low_c3a: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
     mode: "moduli",
     lsf: 94.5,
     sm: 2.60,
@@ -482,6 +497,7 @@ export const FACTORY_PRESETS = {
     scmPercent: 0
   },
   high_alkali_flash: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
     mode: "moduli",
     lsf: 96.2,
     sm: 2.15,
@@ -498,6 +514,83 @@ export const FACTORY_PRESETS = {
     hydrationStage: 0.0,
     sulfateBalance: "undersulfated",
     scmPercent: 0
+  },
+  // --- Standart tip örnekleri (eğitim amaçlı) ---
+  // ASTM C150 çimento tipleri ve EN 197-1 SR sınıfı için Bogue sınırlarına uyan
+  // örnek bileşimler. Sınırlar iki bağımsız yapay zekâ taramasıyla (Gemini, Perplexity)
+  // çapraz kontrol edildi; resmî ASTM/EN metinleri ücretli olduğundan birincil kaynakla
+  // son doğrulama kullanıcıya bırakılmıştır.
+  // Not: ASTM Tip IV (C) ve Tip V (B) sınırları, ilgili fiziksel test (hidratasyon ısısı /
+  // sülfat genleşmesi) şart koşulursa uygulanmaz.
+  astm_type1: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    mode: "moduli", lsf: 95.0, sm: 2.40, am: 1.60,
+    freeCaO: 0.9, mgo: 1.9, so3: 0.65, na2oeq: 0.60,
+    heatingRate: 0.80, burningTemp: 1450, coolingRate: 0.82, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  astm_type2: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // Orta sülfat dayanımı: C3A <= %8
+    mode: "moduli", lsf: 94.0, sm: 2.60, am: 1.40,
+    freeCaO: 0.9, mgo: 1.9, so3: 0.60, na2oeq: 0.55,
+    heatingRate: 0.80, burningTemp: 1450, coolingRate: 0.82, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  astm_type3: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // Yüksek erken dayanım: yüksek LSF, yüksek C3S
+    mode: "moduli", lsf: 98.0, sm: 2.30, am: 1.70,
+    freeCaO: 0.9, mgo: 1.9, so3: 0.80, na2oeq: 0.60,
+    heatingRate: 0.85, burningTemp: 1455, coolingRate: 0.85, reducingLevel: 0.0,
+    rawMealCoarseness: 0.10, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  astm_type4: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // Düşük hidratasyon ısısı: C3S <= %35, C2S >= %40, C3A <= %7
+    mode: "moduli", lsf: 83.0, sm: 3.10, am: 1.10,
+    freeCaO: 0.8, mgo: 1.8, so3: 0.50, na2oeq: 0.50,
+    heatingRate: 0.75, burningTemp: 1440, coolingRate: 0.80, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  astm_type5: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // Yüksek sülfat dayanımı: C3A <= %5, C4AF + 2*C3A <= %25
+    mode: "moduli", lsf: 93.0, sm: 2.60, am: 0.80,
+    freeCaO: 0.8, mgo: 1.8, so3: 0.50, na2oeq: 0.45,
+    heatingRate: 0.78, burningTemp: 1445, coolingRate: 0.82, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  en_cem1_sr3: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // EN 197-1 CEM I-SR3: C3A <= %3
+    mode: "moduli", lsf: 94.0, sm: 2.70, am: 0.85,
+    freeCaO: 0.8, mgo: 1.8, so3: 0.50, na2oeq: 0.45,
+    heatingRate: 0.78, burningTemp: 1445, coolingRate: 0.82, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  // --- Vaka Akademisi senaryoları ---
+  false_set_hot_mill: {
+    basis: "cement", // çimento tabanı: ASTM C150 Annex A1 (SO3 terimi dahil)
+    // Sıcak değirmen: alçıtaşı hemihidrata dehidrate olur (yalancı priz)
+    mode: "moduli", lsf: 96.0, sm: 2.45, am: 1.55,
+    freeCaO: 0.9, mgo: 1.9, so3: 0.65, na2oeq: 0.60,
+    heatingRate: 0.85, burningTemp: 1450, coolingRate: 0.84, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.2, sulfateBalance: "dehydrated_hemihydrate", scmPercent: 0
+  },
+  reducing_kiln: {
+    // İndirgen fırın atmosferi: Fe3+ -> Fe2+, Alit bozunması
+    mode: "moduli", lsf: 96.0, sm: 2.45, am: 1.55,
+    freeCaO: 0.9, mgo: 1.9, so3: 0.65, na2oeq: 0.60,
+    heatingRate: 0.75, burningTemp: 1450, coolingRate: 0.70, reducingLevel: 0.55,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
+  },
+  high_liquid_ring: {
+    // Yüksek sıvı faz (> %28.5): halka / kardan adam riski
+    mode: "moduli", lsf: 96.0, sm: 2.10, am: 2.30,
+    freeCaO: 0.9, mgo: 2.8, so3: 0.65, na2oeq: 0.60,
+    heatingRate: 0.85, burningTemp: 1460, coolingRate: 0.84, reducingLevel: 0.0,
+    rawMealCoarseness: 0.12, hydrationStage: 0.0, sulfateBalance: "optimal", scmPercent: 0
   },
   lc3_green: {
     mode: "moduli",

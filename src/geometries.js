@@ -300,6 +300,10 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
   const beliteRaggedRimIndex = clamp(Number(params.beliteRaggedRimIndex ?? 0.15), 0, 1);
   const c3aPrismaticIndex = clamp(Number(params.c3aPrismaticIndex ?? 0.20), 0, 1);
   const porosityPct = clamp(Number(params.porosityPct ?? 17), 7, 30);
+  const reducing = clamp(Number(params.reducingLevel ?? 0), 0, 1);
+  const liquidPct = clamp(Number(params.liquid1450 ?? 24), 14, 36);
+  // Fazla sıvı faz (>~24 %): arafaz (C3A/C4AF) alitleri daha kalın bir matris olarak sarar
+  const liquidNorm = clamp((liquidPct - 24) / 8, 0, 1);
 
   // Particle budgets with safe minimum floors so every phase & callout renders clearly
   const weights = [
@@ -322,7 +326,7 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
 
   // Crystal sizes driven directly by Ono Alite size (24 um vs 58 um)
   const sizeNorm = clamp((aliteSizeUm - 18) / 46, 0, 1);
-  const aliteCount = Math.round(lerp(46, 15, sizeNorm));
+  const aliteCount = Math.round(lerp(46, 15, sizeNorm) * clamp(c3sPct / 60, 0.55, 1.2));
   const aliteRadRange = [lerp(2.05, 3.85, sizeNorm), lerp(2.85, 5.15, sizeNorm)];
   const aliteGrains = packGrains(rng, aliteCount, aliteRadRange, [], 15.8);
 
@@ -330,7 +334,8 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
     beliteClusterIndex > 0.35
       ? [[-9.5, 4.5, 2.5], [8.8, -5.8, -2.2], [-2.5, -9.2, 4.0], [5.2, 8.0, -3.5]]
       : null;
-  const beliteCount = Math.round(lerp(26, 20, sizeNorm * 0.5));
+  // Belit tane sayısı C2S oranını izler (düşük ısılı / belitçe zengin klinkerde belit baskın görünür)
+  const beliteCount = Math.round(lerp(26, 20, sizeNorm * 0.5) * clamp(c2sPct / 18, 0.8, 1.9));
   const beliteGrains = packGrains(
     rng,
     beliteCount,
@@ -373,8 +378,10 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
   for (; i < ends[0]; i++) {
     const g = aliteGrains[Math.floor(rng() * aliteGrains.length)];
     const sample = sampleHexagonalCrystal(g, rng, { basalBias: 0.24, edgeBias: 0.72 });
-    const isResorbedRim = sample.rNorm > 0.88 && beliteRaggedRimIndex > 0.38 && rng() < beliteRaggedRimIndex;
-    const jitter = isResorbedRim ? 0.28 * (rng() - 0.5) : 0;
+    // Yavaş soğuma veya indirgen atmosferde alit kenarı bozunur (C3S → C2S + CaO)
+    const rimDecay = Math.max(beliteRaggedRimIndex > 0.38 ? beliteRaggedRimIndex : 0, reducing > 0.3 ? reducing : 0);
+    const isResorbedRim = sample.rNorm > 0.88 && rng() < rimDecay;
+    const jitter = isResorbedRim ? (0.28 + 0.2 * reducing) * (rng() - 0.5) : 0;
     const p = [
       sample.p[0] + sample.worldN[0] * jitter,
       sample.p[1] + sample.worldN[1] * jitter,
@@ -449,7 +456,7 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
     } else {
       const host = allMajorGrains[Math.floor(rng() * allMajorGrains.length)];
       const d = randomDirection(rng);
-      const shellDist = host.radius * (1.02 + 0.32 * rng());
+      const shellDist = host.radius * (1.02 + (0.32 + 0.30 * liquidNorm) * rng());
       const p = [
         host.center[0] + d[0] * shellDist,
         host.center[1] + d[1] * shellDist,
@@ -464,7 +471,7 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
   for (; i < ends[3]; i++) {
     const host = allMajorGrains[Math.floor(rng() * allMajorGrains.length)];
     const d = randomDirection(rng);
-    const shellDist = host.radius * (1.01 + 0.38 * rng());
+    const shellDist = host.radius * (1.01 + (0.38 + 0.30 * liquidNorm) * rng());
     const dendrite = 0.25 * Math.sin(d[0] * 8 + d[1] * 7);
     const p = [
       host.center[0] + d[0] * shellDist + dendrite,
@@ -491,6 +498,19 @@ export function buildClinkerSpecimen(count, seed, params = {}) {
       ];
       writePoint(data, i, p, 4, 0.85, 0.85, 1.0, d, d);
     } else {
+      if (reducing > 0.3 && rng() < reducing * 0.6) {
+        // Alit bozunma ürünü serbest kireç: alit tanelerinin kenarında birikir
+        const host = aliteGrains[Math.floor(rng() * aliteGrains.length)];
+        const dd = randomDirection(rng);
+        const rr = host.radius * (0.98 + 0.10 * rng());
+        const pp = [
+          host.center[0] + dd[0] * rr,
+          host.center[1] + dd[1] * rr,
+          host.center[2] + dd[2] * rr
+        ];
+        writePoint(data, i, pp, 4, 0.4 + 0.3 * rng(), 0.25 + 0.30 * rng(), 0.2, dd, dd);
+        continue;
+      }
       const g = fcaoGrains[Math.floor(rng() * fcaoGrains.length)];
       const d = randomDirection(rng);
       const rNorm = 0.25 + 0.75 * Math.pow(rng(), 0.4);
@@ -542,11 +562,25 @@ export function buildHydrationSpecimen(count, seed, params = {}) {
   const isFlashSet = sulfateBalance === "undersulfated";
   const isFalseSet = sulfateBalance === "dehydrated_hemihydrate";
 
-  const end0 = Math.floor(count * lerp(0.36, 0.14, stage));
-  const end1 = end0 + Math.floor(count * lerp(0.18, 0.42, stage));
-  const end2 = end1 + Math.floor(count * (isFlashSet ? 0.13 : 0.20));
-  const end3 = end2 + Math.floor(count * lerp(0.08, 0.17, stage));
-  const end4 = end3 + Math.floor(count * 0.07);
+  // Etrenjit miktarı C3A ile orantılı: SR (düşük C3A) çimentoda iğne ağı belirgin şekilde azdır
+  const c3aPct = clamp(Number(params.c3a ?? 8.5), 1, 18);
+  const aftShare = isFlashSet ? 0.13 : lerp(0.09, 0.26, clamp((c3aPct - 1) / 12, 0, 1));
+  // Yalancı priz: yarı hidrattan çöken alçı taşı kristalleri daha büyük bir pay tutar
+  const gypShare = isFalseSet ? 0.16 : 0.07;
+  const shares = [
+    lerp(0.36, 0.14, stage),
+    lerp(0.18, 0.42, stage),
+    aftShare,
+    lerp(0.08, 0.17, stage),
+    gypShare
+  ];
+  const shareSum = shares.reduce((a, b) => a + b, 0);
+  const shareScale = shareSum > 0.96 ? 0.96 / shareSum : 1; // gözenek payı için en az %4 bırak
+  const end0 = Math.floor(count * shares[0] * shareScale);
+  const end1 = end0 + Math.floor(count * shares[1] * shareScale);
+  const end2 = end1 + Math.floor(count * shares[2] * shareScale);
+  const end3 = end2 + Math.floor(count * shares[3] * shareScale);
+  const end4 = end3 + Math.floor(count * shares[4] * shareScale);
   const end5 = count;
 
   const grainCenters = [];
@@ -621,7 +655,29 @@ export function buildHydrationSpecimen(count, seed, params = {}) {
   }
 
   // Region 2: Radiating Ettringite (AFt) Needles
+  // Sülfat yetersizliğinde (ani priz) C3A alçı taşı olmadan hızla hidrate olur: uzun etrenjit iğneleri yerine
+  // taneler arasını köprüleyen ince altıgen kalsiyum alüminat hidrat plakaları (kart-evi yapısı) oluşur.
+  const flashPlates = [];
+  if (isFlashSet) {
+    for (let f = 0; f < 70; f++) {
+      const g0 = grainCenters[Math.floor(rng() * grainCenters.length)];
+      const d = randomDirection(rng);
+      const dist = g0.outerRadius * (0.95 + 0.5 * rng());
+      flashPlates.push({
+        center: [g0.center[0] + d[0] * dist, g0.center[1] + d[1] * dist, g0.center[2] + d[2] * dist],
+        radius: lerp(0.8, 1.7, rng()),
+        halfHeight: 0.05,
+        ...makeBasis(randomDirection(rng), rng)
+      });
+    }
+  }
   for (; i < end2; i++) {
+    if (isFlashSet) {
+      const plate = flashPlates[Math.floor(rng() * flashPlates.length)];
+      const sample = sampleHexagonalCrystal(plate, rng, { basalBias: 0.8, edgeBias: 0.55 });
+      writePoint(data, i, sample.p, 2, sample.rNorm, rng(), 0.1, plate.w, sample.worldN);
+      continue;
+    }
     const needle = needleRoots[Math.floor(rng() * needleRoots.length)];
     const t = rng();
     const spread = isFlashSet ? 0.22 : 0.055;
@@ -642,7 +698,33 @@ export function buildHydrationSpecimen(count, seed, params = {}) {
   }
 
   // Region 4: Sulfate / Gypsum Reserve & Ferrite Hydrate
+  const gypRods = [];
+  if (isFalseSet) {
+    for (let r = 0; r < 90; r++) {
+      const g = grainCenters[Math.floor(rng() * grainCenters.length)];
+      const d = randomDirection(rng);
+      const dist = g.outerRadius * 1.05 + 0.9 * rng();
+      gypRods.push({
+        center: [g.center[0] + d[0] * dist, g.center[1] + d[1] * dist, g.center[2] + d[2] * dist],
+        dir: randomDirection(rng),
+        len: lerp(1.8, 3.4, rng())
+      });
+    }
+  }
   for (; i < end4; i++) {
+    if (isFalseSet) {
+      // Birbirine geçen prizmatik alçı taşı (CaSO4·2H2O) kristalleri: yalancı priz yapısı
+      const rod = gypRods[Math.floor(rng() * gypRods.length)];
+      const t = rng();
+      const off = randomDirection(rng);
+      const p = [
+        rod.center[0] + rod.dir[0] * (t - 0.5) * rod.len + off[0] * 0.2,
+        rod.center[1] + rod.dir[1] * (t - 0.5) * rod.len + off[1] * 0.2,
+        rod.center[2] + rod.dir[2] * (t - 0.5) * rod.len + off[2] * 0.2
+      ];
+      writePoint(data, i, p, 4, t, rng(), 0.9, rod.dir, off);
+      continue;
+    }
     const g = grainCenters[Math.floor(rng() * grainCenters.length)];
     const d = randomDirection(rng);
     const rad = lerp(0.5, 1.3, rng());

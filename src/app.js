@@ -1,3 +1,4 @@
+import "./webgl-check.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -71,6 +72,9 @@ let pendingTargetStyleId = 0;
 let pendingSpecimenIndex = 0;
 let pendingEvalResult = null;
 let pendingIsCustom = false;
+let pendingCustomCase = null;
+let customCaseIdx = null; // akademi vakasından üretilen numune: vaka indeksi
+let queuedMorph = null;
 
 let morphProgress = 0;
 let transitioning = false;
@@ -172,6 +176,9 @@ const simTitle = document.getElementById("sim-title");
 const simSubtitle = document.getElementById("sim-subtitle");
 const simPresetsLabel = document.getElementById("sim-presets-label");
 const presetGrid = document.getElementById("preset-grid");
+const tabBasisClinker = document.getElementById("tab-basis-clinker");
+const tabBasisCement = document.getElementById("tab-basis-cement");
+const lblSimBasis = document.getElementById("sim-basis-label");
 const tabModuli = document.getElementById("tab-moduli");
 const tabOxides = document.getElementById("tab-oxides");
 const simChemLabel = document.getElementById("sim-chem-label");
@@ -487,34 +494,29 @@ function updateInfoPanel() {
   const baseSpec = t.SPECIMENS[activeStyleId] || t.SPECIMENS[0];
 
   if (isCustomSpecimen) {
+    const isTr = currentLang === "tr";
     const ph = activeEvalResult.phases;
     const pet = activeEvalResult.petrography;
-    const kpi = activeEvalResult.kpis;
-    const almLabel = currentLang === "tr" ? "ALM" : "AM";
-    const clinkerLabel = currentLang === "tr" ? "KLİNKER" : "CLINKER";
-    const params = {
-      c3s: ph.c3s.toFixed(1),
-      c2s: ph.c2s.toFixed(1),
-      c3a: ph.c3a.toFixed(1),
-      c4af: ph.c4af.toFixed(1),
-      fcao: ph.freeCaO.toFixed(2),
-      alite: Math.round(pet.aliteSizeUm),
-      biref: pet.aliteBirefringence.toFixed(3),
-      por: pet.porosityPct.toFixed(1),
-      liq: ph.liquid1450.toFixed(1),
-      scm: activeEvalResult.process.scmPercent,
-      s2: kpi.strength2dMPa.toFixed(1),
-      s28: kpi.strength28dMPa.toFixed(1),
-      kwh: kpi.grindEnergyKwhT.toFixed(1)
-    };
-    infoTag.textContent = `${t.status.customSpecimen} • ${isHydrationStyle(activeStyleId) ? "HYD/SCM" : clinkerLabel}`;
-    infoTitle.textContent = t.status.customSpecimen;
-    infoSubtitle.textContent = `LSF ${activeEvalResult.moduli.lsf.toFixed(1)} · SM ${activeEvalResult.moduli.sm.toFixed(2)} · ${almLabel} ${activeEvalResult.moduli.am.toFixed(2)} · ${Math.round(activeEvalResult.process.burningTemp)} °C`;
-    infoCopy.textContent = interpolateAlert(t.status.customCopy, params);
-    infoMorphology.textContent = interpolateAlert(t.status.customMorph, params);
-    infoProcess.textContent = interpolateAlert(t.status.customProc, params);
-    infoQuality.textContent = interpolateAlert(t.status.customQual, params);
-    navCellName.textContent = t.status.customSpecimen;
+    const kindTag = isHydrationStyle(activeStyleId)
+      ? (isTr ? "HİDRATASYON / SKM" : "HYD/SCM")
+      : (isTr ? "KLİNKER" : "CLINKER");
+    const caseDef = customCaseIdx !== null ? t.ACADEMY_CASES[customCaseIdx] : null;
+    infoTag.textContent = caseDef
+      ? `${isTr ? "VAKA" : "CASE"} ${String(customCaseIdx + 1).padStart(2, "0")} • ${kindTag}`
+      : `${t.status.customSpecimen} • ${kindTag}`;
+    infoTitle.textContent = caseDef ? caseDef.title : t.status.customSpecimen;
+    infoSubtitle.textContent = `LSF ${activeEvalResult.moduli.lsf.toFixed(1)} · SM ${activeEvalResult.moduli.sm.toFixed(2)} · AM ${activeEvalResult.moduli.am.toFixed(2)} · ${Math.round(activeEvalResult.process.burningTemp)} °C`;
+    infoCopy.textContent = `C₃S ${ph.c3s.toFixed(1)}% · C₂S ${ph.c2s.toFixed(1)}% · C₃A ${ph.c3a.toFixed(1)}% · C₄AF ${ph.c4af.toFixed(1)}% · f-CaO ${ph.freeCaO.toFixed(2)}%.`;
+    infoMorphology.textContent = isTr
+      ? `Alit ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porozite %${pet.porosityPct.toFixed(1)}`
+      : `Alite ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porosity ${pet.porosityPct.toFixed(1)}%`;
+    infoProcess.textContent = isTr
+      ? `1450 °C Sıvı Faz: %${ph.liquid1450.toFixed(1)} · Mineral Katkı: %${activeEvalResult.process.scmPercent}`
+      : `Liquid 1450 °C: ${ph.liquid1450.toFixed(1)}% · SCM: ${activeEvalResult.process.scmPercent}%`;
+    infoQuality.textContent = isTr
+      ? `2g: ${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28g: ${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`
+      : `2d: ${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28d: ${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`;
+    navCellName.textContent = caseDef ? caseDef.title : t.status.customSpecimen;
     ghostIndex.textContent = "SIM";
   } else {
     const spec = t.SPECIMENS[currentSpecimenIndex];
@@ -572,7 +574,7 @@ function renderMethodologyModal() {
 // Simulator Controls & State Binding
 const SLIDER_CONFIGS = {
   moduli: [
-    { key: "lsf", min: 84, max: 106, step: 0.2, dec: 1 },
+    { key: "lsf", min: 82, max: 106, step: 0.2, dec: 1 },
     { key: "sm", min: 1.7, max: 3.8, step: 0.05, dec: 2 },
     { key: "am", min: 0.6, max: 3.2, step: 0.05, dec: 2 }
   ],
@@ -741,19 +743,35 @@ function setChemTab(mode) {
   refreshSimulatorReadout();
 }
 
+function syncBasisTabs() {
+  const cement = simState.basis === "cement";
+  tabBasisClinker.classList.toggle("active", !cement);
+  tabBasisCement.classList.toggle("active", cement);
+  tabBasisClinker.setAttribute("aria-selected", String(!cement));
+  tabBasisCement.setAttribute("aria-selected", String(cement));
+}
+function setBasis(basis) {
+  simState.basis = basis;
+  syncBasisTabs();
+  refreshSimulatorReadout();
+}
+tabBasisClinker.addEventListener("click", () => setBasis("clinker"));
+tabBasisCement.addEventListener("click", () => setBasis("cement"));
+
 tabModuli.addEventListener("click", () => setChemTab("moduli"));
 tabOxides.addEventListener("click", () => setChemTab("oxides"));
 
-function applyPresetToSimulator(presetKey) {
+function applyPresetToSimulator(presetKey, override = {}) {
   const preset = FACTORY_PRESETS[presetKey];
   if (!preset) return;
-  simState = { ...preset };
+  simState = { ...preset, ...override };
   const solved = solveOxidesFromModuli(simState);
   simState.cao = Number(solved.cao.toFixed(1));
   simState.sio2 = Number(solved.sio2.toFixed(1));
   simState.al2o3 = Number(solved.al2o3.toFixed(1));
   simState.fe2o3 = Number(solved.fe2o3.toFixed(1));
   setChemTab("moduli");
+  syncBasisTabs();
   document.querySelectorAll(".preset-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.preset === presetKey);
   });
@@ -817,25 +835,40 @@ function refreshSimulatorReadout() {
   });
 }
 
-btnApplySim.addEventListener("click", () => {
-  if (transitioning) return;
-  const res = evaluateClinkerAndCement(simState);
+// Simülatör durumundan numune üretir; aynı durum için sonuç önbellekten gelir.
+const customSpecimenCache = new Map();
+function buildCustomSpecimen(state) {
+  const key = JSON.stringify(state);
+  // Her durum kendi tane dizilimini alır (aynı durum her zaman aynı görüntüyü verir)
+  let h = 2166136261;
+  for (let c = 0; c < key.length; c++) h = Math.imul(h ^ key.charCodeAt(c), 16777619);
+  const seedMix = (h >>> 0) & 0xffffff;
+  const hit = customSpecimenCache.get(key);
+  if (hit) return hit;
+
+  const res = evaluateClinkerAndCement(state);
   const geoParams = toGeoParams(res);
-
-  let nextStyleId = 0;
-  let nextData;
-  if (simState.scmPercent >= 12) {
-    nextStyleId = 4;
-    nextData = buildScmSpecimen(PARTICLE_COUNT, 0xca005c01, geoParams);
-  } else if (simState.hydrationStage >= 0.08) {
-    nextStyleId = 3;
-    nextData = buildHydrationSpecimen(PARTICLE_COUNT, 0xca004401, geoParams);
+  let styleId = 0;
+  let data;
+  if (state.scmPercent >= 12) {
+    styleId = 4;
+    data = buildScmSpecimen(PARTICLE_COUNT, 0xca005c01 ^ seedMix, geoParams);
+  } else if (state.hydrationStage >= 0.08) {
+    styleId = 3;
+    data = buildHydrationSpecimen(PARTICLE_COUNT, 0xca004401 ^ seedMix, geoParams);
   } else {
-    nextStyleId = res.petrography.aliteSizeUm > 42 ? 1 : res.petrography.beliteClusterIndex > 0.48 ? 2 : 0;
-    nextData = buildClinkerSpecimen(PARTICLE_COUNT, 0xca001101, geoParams);
+    styleId = res.petrography.aliteSizeUm > 42 ? 1 : res.petrography.beliteClusterIndex > 0.48 ? 2 : 0;
+    data = buildClinkerSpecimen(PARTICLE_COUNT, 0xca001101 ^ seedMix, geoParams);
   }
+  const entry = { data, styleId, res };
+  customSpecimenCache.set(key, entry);
+  if (customSpecimenCache.size > 8) customSpecimenCache.delete(customSpecimenCache.keys().next().value);
+  return entry;
+}
 
-  morphToShapeData(nextData, nextStyleId, nextStyleId, res, true);
+btnApplySim.addEventListener("click", () => {
+  const { data, styleId, res } = buildCustomSpecimen(simState);
+  morphToShapeData(data, styleId, styleId, res, true);
 });
 
 // Case Academy Logic
@@ -850,7 +883,7 @@ function renderAcademy() {
   t.ACADEMY_CASES.forEach((c, idx) => {
     const btn = document.createElement("button");
     btn.className = `acad-tab ${idx === activeCaseIndex ? "active" : ""} ${solvedCases.has(c.id) ? "solved" : ""}`;
-    btn.textContent = `0${idx + 1}`;
+    btn.textContent = String(idx + 1).padStart(2, "0");
     btn.addEventListener("click", () => selectAcademyCase(idx));
     academyTabs.appendChild(btn);
   });
@@ -903,13 +936,51 @@ function renderAcademy() {
   }
 }
 
+// Görüntüsü hidratasyon ürünlerinde (etrenjit, alçı taşı) aranan vakalar için gereken hidratasyon evresi.
+// Preset'ler klinker durumunu tanımlar; bu vakalarda soru, taze çimento hamurunun mikroyapısıyla ilgilidir.
+const CASE_VISUAL_OVERRIDES = {
+  case3: { hydrationStage: 0.25 }, // alkali/sülfat dengesizliği: kısa etrenjit, erken bağlanma
+  case5: { hydrationStage: 0.6 },  // SR3: düşük C3A → seyrek etrenjit ağı
+  case7: { hydrationStage: 0.3 }   // yalancı priz: ikincil alçı taşı kristalleri
+};
+
+function showCaseVisual(idx) {
+  if (transitioning) {
+    queuedMorph = () => {
+      if (activeCaseIndex === idx && academyPanel.classList.contains("open")) showCaseVisual(idx);
+    };
+    return;
+  }
+  const { data, styleId, res } = buildCustomSpecimen(simState);
+  morphToShapeData(data, styleId, styleId, res, true, idx);
+  prewarmCase(idx + 1);
+}
+
+// Bir sonraki vakanın numunesini boşta üret: tıklama anında ~85 ms'lik üretim gecikmesi olmaz
+let prewarmHandle = 0;
+function prewarmCase(idx) {
+  const cases = I18N[currentLang].ACADEMY_CASES;
+  if (idx < 0 || idx >= cases.length) return;
+  const c = cases[idx];
+  const preset = FACTORY_PRESETS[c.presetKey];
+  if (!preset) return;
+  const state = { ...preset, ...(CASE_VISUAL_OVERRIDES[c.id] || {}) };
+  // simState, applyPresetToSimulator ile aynı çözümlenmiş alanları taşır; anahtarın eşleşmesi için aynı yolu kullan
+  const solved = solveOxidesFromModuli(state);
+  state.cao = Number(solved.cao.toFixed(1));
+  state.sio2 = Number(solved.sio2.toFixed(1));
+  state.al2o3 = Number(solved.al2o3.toFixed(1));
+  state.fe2o3 = Number(solved.fe2o3.toFixed(1));
+  const idle = window.requestIdleCallback || (cb => setTimeout(cb, 300));
+  if (prewarmHandle) clearTimeout(prewarmHandle);
+  prewarmHandle = setTimeout(() => idle(() => buildCustomSpecimen(state)), 600);
+}
+
 function selectAcademyCase(idx) {
   activeCaseIndex = idx;
   const activeCase = I18N[currentLang].ACADEMY_CASES[idx];
-  applyPresetToSimulator(activeCase.presetKey);
-  if (!transitioning && (isCustomSpecimen || currentSpecimenIndex !== activeCase.specimenIndex)) {
-    morphToPreset(activeCase.specimenIndex);
-  }
+  applyPresetToSimulator(activeCase.presetKey, CASE_VISUAL_OVERRIDES[activeCase.id] || {});
+  showCaseVisual(idx);
   renderAcademy();
 }
 
@@ -1144,9 +1215,13 @@ function setAnatomyActive(active) {
 btnAnatomy.addEventListener("click", () => setAnatomyActive(!anatomyActive));
 
 // Specimen Morphing
-function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag) {
+function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx = null) {
+  if (transitioning) {
+    // Geçiş sürerken gelen istek atılmaz; en son istek geçiş bitince çalışır
+    queuedMorph = () => morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx);
+    return;
+  }
   if (anatomyActive) setAnatomyActive(false);
-  if (transitioning) return;
 
   copyDataToSlot("A", activeShapeData);
   copyDataToSlot("B", nextData);
@@ -1160,6 +1235,7 @@ function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes,
   pendingSpecimenIndex = nextSpecimenIndex;
   pendingEvalResult = nextEvalRes;
   pendingIsCustom = customFlag;
+  pendingCustomCase = caseIdx;
 
   morphProgress = 0;
   transitioning = true;
@@ -1305,6 +1381,11 @@ function applyLanguage(lang) {
   simTitle.textContent = t.simulator.title;
   simSubtitle.textContent = t.simulator.subtitle;
   simPresetsLabel.textContent = t.simulator.presetsLabel;
+  lblSimBasis.textContent = t.simulator.basisLabel;
+  tabBasisClinker.textContent = t.simulator.basisClinker;
+  tabBasisCement.textContent = t.simulator.basisCement;
+  tabBasisCement.title = t.simulator.basisHint;
+  tabBasisClinker.title = t.simulator.basisHint;
   tabModuli.textContent = t.simulator.tabModuli;
   tabOxides.textContent = t.simulator.tabOxides;
   simChemLabel.textContent = t.simulator.chemSection;
@@ -1355,7 +1436,8 @@ applyLanguage("tr");
 
 function animate(frameTime = performance.now()) {
   requestAnimationFrame(animate);
-  const delta = Math.min(Math.max((frameTime - lastFrameTime) / 1000, 0), 0.05);
+  const rawDelta = Math.max((frameTime - lastFrameTime) / 1000, 0);
+  const delta = Math.min(rawDelta, 0.05);
   lastFrameTime = frameTime;
 
   if (!motionPaused) simulationTime += delta;
@@ -1389,7 +1471,8 @@ function animate(frameTime = performance.now()) {
   updateAnatomyConnectors();
 
   if (transitioning) {
-    morphProgress += delta * 0.42;
+    // Geçiş süresi duvar saatine bağlı: düşük fps'te de ~2.4 sn'de biter (kare başına en fazla 0.5 sn ilerler)
+    morphProgress += Math.min(rawDelta, 0.5) * 0.42;
     if (morphProgress >= 1) {
       morphProgress = 0;
       transitioning = false;
@@ -1399,6 +1482,7 @@ function animate(frameTime = performance.now()) {
       currentSpecimenIndex = pendingSpecimenIndex;
       activeEvalResult = pendingEvalResult;
       isCustomSpecimen = pendingIsCustom;
+      customCaseIdx = pendingCustomCase;
 
       sharedUniforms.uCurrentShape.value = activeStyleId;
       sharedUniforms.uTargetShape.value = activeStyleId;
@@ -1411,6 +1495,11 @@ function animate(frameTime = performance.now()) {
       navDots.forEach(d => { d.disabled = false; });
       updateInfoPanel();
       syncMotionControls();
+      if (queuedMorph) {
+        const run = queuedMorph;
+        queuedMorph = null;
+        run();
+      }
     }
   }
 
