@@ -13,6 +13,11 @@ import {
 } from "../src/geometries.js";
 import { vertexShader, baseFragmentShader, glowFragmentShader } from "../src/shaders.js";
 import { I18N } from "../src/i18n.js";
+import {
+  RAW_MATERIALS,
+  RAW_MATERIAL_CATEGORIES,
+  buildRawMaterialSpecimen
+} from "../src/raw-materials.js";
 
 console.log("1) Checking Cement Chemistry & Bogue Engine...");
 const solved = solveOxidesFromModuli({
@@ -61,6 +66,12 @@ assert.ok(textbook.phases.c2s >= 16 && textbook.phases.c2s <= 19, `Unexpected C2
 assert.ok(textbook.phases.c3a >= 8.2 && textbook.phases.c3a <= 8.6, `Unexpected C3A: ${textbook.phases.c3a}`);
 assert.ok(textbook.phases.c4af >= 9.6 && textbook.phases.c4af <= 9.9, `Unexpected C4AF: ${textbook.phases.c4af}`);
 assert.ok(Math.abs(textbook.phases.liquid1450 - 25.2) < 0.2, `Unexpected L1450: ${textbook.phases.liquid1450}`);
+// Lea & Parker MgO cap at 2.0% in 1450 °C liquid phase
+{
+  const m2 = evaluateClinkerAndCement({ mode: "oxides", cao: 65.5, sio2: 21.5, al2o3: 5.2, fe2o3: 3.2, mgo: 2.0, so3: 0.6, na2oeq: 0.6 }).phases.liquid1450;
+  const m5 = evaluateClinkerAndCement({ mode: "oxides", cao: 65.5, sio2: 21.5, al2o3: 5.2, fe2o3: 3.2, mgo: 5.0, so3: 0.6, na2oeq: 0.6 }).phases.liquid1450;
+  assert.ok(Math.abs(m2 - m5) < 1e-9, `liquid1450 MgO cap failed: mgo=2 (${m2}) vs mgo=5 (${m5})`);
+}
 
 const idealEval = evaluateClinkerAndCement(FACTORY_PRESETS.cem1_ideal);
 const overEval = evaluateClinkerAndCement(FACTORY_PRESETS.overburned_slow_cool);
@@ -241,15 +252,46 @@ function assertSameShape(a, b, path = "root") {
 assertSameShape(I18N.tr, I18N.en);
 assert.equal(I18N.tr.SPECIMENS.length, 5);
 assert.equal(I18N.tr.ANNOTATIONS.length, 5);
-assert.equal(I18N.tr.ACADEMY_CASES.length, 10);
-assert.equal(I18N.en.ACADEMY_CASES.length, 10);
+assert.equal(I18N.tr.ACADEMY_CASES.length, 13);
+assert.equal(I18N.en.ACADEMY_CASES.length, 13);
 for (const lang of ["tr", "en"]) {
   for (const c of I18N[lang].ACADEMY_CASES) {
     assert.ok(FACTORY_PRESETS[c.presetKey], `${lang}/${c.id}: unknown presetKey ${c.presetKey}`);
     assert.ok(c.specimenIndex >= 0 && c.specimenIndex <= 4, `${lang}/${c.id}: bad specimenIndex`);
     assert.equal(c.options.filter(o => o.correct).length, 1, `${lang}/${c.id}: exactly one correct option`);
   }
+  for (const ref of I18N[lang].METHODOLOGY.references) {
+    assert.ok(typeof ref.text === "string" && ref.text.length > 10, `${lang}: bad methodology ref text`);
+    assert.ok(typeof ref.url === "string" && ref.url.startsWith("https://"), `${lang}: bad methodology ref url`);
+  }
 }
+
+console.log("5) Auditing 16 Raw Materials & SCMs Library + 3D Builders...");
+assert.equal(RAW_MATERIALS.length, 16, `Expected 16 raw materials, got ${RAW_MATERIALS.length}`);
+assert.equal(RAW_MATERIAL_CATEGORIES.tr.length, RAW_MATERIAL_CATEGORIES.en.length);
+const seenMatIds = new Set();
+for (const m of RAW_MATERIALS) {
+  assert.ok(!seenMatIds.has(m.id), `Duplicate material id: ${m.id}`);
+  seenMatIds.add(m.id);
+  assert.equal(m.phaseColors.length, 6, `${m.id}: expected 6 phaseColors`);
+  assertSameShape(m.tr, m.en, `RAW_MATERIALS.${m.id}`);
+  assert.equal(m.tr.phases.length, 6, `${m.id}: expected 6 TR phase labels`);
+  assert.ok(m.tr.references.length >= 2, `${m.id}: expected >= 2 Tier-1 references`);
+  for (const ref of m.tr.references) {
+    assert.ok(ref.url.startsWith("https://") && !/\s/.test(ref.url), `${m.id}: invalid ref url ${ref.url}`);
+  }
+  const shape = buildRawMaterialSpecimen(m.id, 6000, 0x51a90042);
+  assert.equal(shape.position.length, 6000 * 3);
+  assert.equal(shape.meta.length, 6000 * 4);
+  checkFiniteArray(shape.position, `rawMat[${m.id}].position`);
+  checkFiniteArray(shape.meta, `rawMat[${m.id}].meta`);
+  checkFiniteArray(shape.flow, `rawMat[${m.id}].flow`);
+  checkFiniteArray(shape.normal, `rawMat[${m.id}].normal`);
+  const regs = new Set();
+  for (let i = 0; i < 6000; i++) regs.add(Math.round(shape.meta[i * 4]));
+  assert.ok(regs.size >= 4, `${m.id}: expected at least 4 populated phase regions, got ${regs.size}`);
+}
+console.log("   16 raw materials & 3D geometry audit passed.");
 // Akademi senaryo preset'leri beklenen uyarıyı üretmeli
 {
   const codes = k => evaluateClinkerAndCement(FACTORY_PRESETS[k]).alerts.map(a => a.code);

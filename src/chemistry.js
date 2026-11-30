@@ -180,13 +180,12 @@ export function evaluateClinkerAndCement(rawInput = {}) {
       ? 3.0432 * oxides.fe2o3
       : 2.100 * oxides.al2o3 + 1.702 * oxides.fe2o3;
 
-  // Lea & Parker sıvı faz, 1450 °C: 3.0·A + 2.25·F + MgO + K2O + Na2O.
-  // (1400 °C için katsayılar 2.95 / 2.20'dir.) Kaynaklarda MgO terimi en fazla
-  // ~%2 MgO için tanımlı; bu modelde MgO sınırsız eklenir (bilinen sadeleştirme).
+  // Lea & Parker (1935) sıvı faz, 1450 °C: 3.0·A + 2.25·F + min(MgO, 2.0) + K2O + Na2O.
+  // (1400 °C için katsayılar 2.95 / 2.20'dir; >%2 MgO periklaz olarak kristalleşir.)
   const liquid1450 =
     3.00 * oxides.al2o3 +
     2.25 * oxides.fe2o3 +
-    oxides.mgo +
+    Math.min(oxides.mgo, 2.0) +
     oxides.na2oeq;
 
   // Process adjustments: kiln CO reducing conditions & slow cooling C3S -> C2S + f-CaO resorption
@@ -316,7 +315,10 @@ export function evaluateClinkerAndCement(rawInput = {}) {
     alerts.push({
       severity: "danger",
       code: "HIGH_FREE_CAO",
-      params: { fcao: effectiveFreeCaO.toFixed(2), lch: soundnessLeChatelierMm.toFixed(1) }
+      params: {
+        fcao: effectiveFreeCaO.toFixed(1),
+        lch: `${Math.round(soundnessLeChatelierMm * 0.85)}–${Math.round(soundnessLeChatelierMm * 1.15)}`
+      }
     });
   } else if (effectiveFreeCaO > 1.5) {
     alerts.push({
@@ -372,6 +374,15 @@ export function evaluateClinkerAndCement(rawInput = {}) {
 
   if (rawMealCoarseness > 0.55) {
     alerts.push({ severity: "warn", code: "COARSE_RAW_MEAL" });
+  }
+
+  // MgO: ~%2'nin üstü klinker sıvısına girmez, periklaz (serbest MgO) olarak kristalleşir
+  // ve geç dönemde brusite hidratlanarak genleşme yapar (otoklav testi). Sınırlar:
+  // EN 197-1 klinker MgO ≤ %5,0; ASTM C150 MgO ≤ %6,0.
+  if (oxides.mgo > 5.0) {
+    alerts.push({ severity: "danger", code: "HIGH_MGO", params: { mgo: oxides.mgo.toFixed(1) } });
+  } else if (oxides.mgo > 4.0) {
+    alerts.push({ severity: "warn", code: "MODERATE_MGO", params: { mgo: oxides.mgo.toFixed(1) } });
   }
 
   if (alerts.length === 0) {
@@ -609,5 +620,62 @@ export const FACTORY_PRESETS = {
     hydrationStage: 0.82,
     sulfateBalance: "optimal",
     scmPercent: 40
+  },
+  steel_slag_expansion: {
+    // Çelik cürufu (BOF/EAF): yüksek f-CaO & MgO, yavaş soğumada β→γ-C2S ve hacim genleşmesi
+    mode: "moduli",
+    lsf: 91.5,
+    sm: 2.35,
+    am: 1.15,
+    freeCaO: 3.4,
+    mgo: 4.8,
+    so3: 0.45,
+    na2oeq: 0.42,
+    heatingRate: 0.65,
+    burningTemp: 1435,
+    coolingRate: 0.22,
+    reducingLevel: 0.0,
+    rawMealCoarseness: 0.38,
+    hydrationStage: 0.0,
+    sulfateBalance: "optimal",
+    scmPercent: 0
+  },
+  fayalite_flux_clinker: {
+    // Demir silikat (bakır cürufu / fayalit) akı düzelticili düşük AM klinker
+    mode: "moduli",
+    lsf: 95.5,
+    sm: 2.38,
+    am: 1.18,
+    freeCaO: 0.85,
+    mgo: 1.85,
+    so3: 0.60,
+    na2oeq: 0.55,
+    heatingRate: 0.84,
+    burningTemp: 1440,
+    coolingRate: 0.82,
+    reducingLevel: 0.0,
+    rawMealCoarseness: 0.12,
+    hydrationStage: 0.0,
+    sulfateBalance: "optimal",
+    scmPercent: 0
+  },
+  calcined_clay_kaolinite: {
+    // Kaolinitçe zengin (%60+) kalsine kil + kalker LC³ sistemi
+    mode: "moduli",
+    lsf: 96.2,
+    sm: 2.42,
+    am: 1.62,
+    freeCaO: 0.80,
+    mgo: 1.80,
+    so3: 0.70,
+    na2oeq: 0.55,
+    heatingRate: 0.84,
+    burningTemp: 1450,
+    coolingRate: 0.84,
+    reducingLevel: 0.0,
+    rawMealCoarseness: 0.12,
+    hydrationStage: 0.78,
+    sulfateBalance: "optimal",
+    scmPercent: 45
   }
 };

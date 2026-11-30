@@ -20,6 +20,19 @@ import {
 } from "./geometries.js";
 import { vertexShader, baseFragmentShader, glowFragmentShader } from "./shaders.js";
 import { I18N } from "./i18n.js";
+import {
+  RAW_MATERIALS,
+  RAW_MATERIAL_CATEGORIES,
+  buildRawMaterialSpecimen
+} from "./raw-materials.js";
+import {
+  toggleSound,
+  isSoundEnabled,
+  playMorph,
+  playExplode,
+  playCaseCorrect,
+  playMicroClick
+} from "./audio.js";
 
 const isMobile = matchMedia("(max-width: 760px)").matches;
 const isTablet = !isMobile && matchMedia("(max-width: 1100px)").matches;
@@ -74,6 +87,11 @@ let pendingEvalResult = null;
 let pendingIsCustom = false;
 let pendingCustomCase = null;
 let customCaseIdx = null; // akademi vakasından üretilen numune: vaka indeksi
+let activeRawMaterial = null;
+let pendingRawMaterial = null;
+let selectedMaterialCat = "all";
+let selectedMaterialId = RAW_MATERIALS[0].id;
+const rawMaterialCache = new Map();
 let queuedMorph = null;
 
 let morphProgress = 0;
@@ -118,6 +136,8 @@ const btnOnoMode = document.getElementById("btn-ono-mode");
 const lblOnoMode = document.getElementById("lbl-ono-mode");
 const btnExplode = document.getElementById("btn-explode");
 const lblExplode = document.getElementById("lbl-explode");
+const btnMaterials = document.getElementById("btn-materials");
+const lblMaterials = document.getElementById("lbl-materials");
 const btnSimulator = document.getElementById("btn-simulator");
 const lblSimulator = document.getElementById("lbl-simulator");
 const btnAcademy = document.getElementById("btn-academy");
@@ -154,11 +174,20 @@ const btnPause = document.getElementById("btn-pause");
 const btnReset = document.getElementById("btn-reset");
 const btnAnatomy = document.getElementById("btn-anatomy");
 const btnMethodology = document.getElementById("btn-methodology");
+const btnBrightness = document.getElementById("btn-brightness");
+const btnSound = document.getElementById("btn-sound");
 const tipDrift = document.getElementById("tip-drift");
 const tipPause = document.getElementById("tip-pause");
 const tipReset = document.getElementById("tip-reset");
 const tipAnatomy = document.getElementById("tip-anatomy");
 const tipMethodology = document.getElementById("tip-methodology");
+const tipBrightness = document.getElementById("tip-brightness");
+const tipSound = document.getElementById("tip-sound");
+const brightnessPopover = document.getElementById("brightness-popover");
+const lblBrightness = document.getElementById("lbl-brightness");
+const brightnessVal = document.getElementById("brightness-val");
+const brightnessRange = document.getElementById("brightness-range");
+const btnBrightnessReset = document.getElementById("btn-brightness-reset");
 
 const anatomyOverlay = document.getElementById("anatomy-overlay");
 const anatomyConnectors = document.getElementById("anatomy-connectors");
@@ -194,6 +223,7 @@ const simKpiDisclaimer = document.getElementById("sim-kpi-disclaimer");
 const simKpiGrid = document.getElementById("sim-kpi-grid");
 const simAlerts = document.getElementById("sim-alerts");
 const btnApplySim = document.getElementById("btn-apply-sim");
+const btnSimHide = document.getElementById("btn-sim-hide");
 
 const academyPanel = document.getElementById("academy-panel");
 const acadClose = document.getElementById("acad-close");
@@ -203,6 +233,15 @@ const acadScoreLabel = document.getElementById("acad-score-label");
 const acadScoreVal = document.getElementById("acad-score-val");
 const academyTabs = document.getElementById("academy-tabs");
 const academyCaseBody = document.getElementById("academy-case-body");
+
+const materialsPanel = document.getElementById("materials-panel");
+const matClose = document.getElementById("mat-close");
+const matTitle = document.getElementById("mat-title");
+const matSubtitle = document.getElementById("mat-subtitle");
+const matCatTabs = document.getElementById("mat-cat-tabs");
+const matGrid = document.getElementById("mat-grid");
+const matDetail = document.getElementById("mat-detail");
+const btnApplyMat = document.getElementById("btn-apply-mat");
 
 const methodologyModal = document.getElementById("methodology-modal");
 const methClose = document.getElementById("meth-close");
@@ -293,7 +332,8 @@ const bloomComposer = new EffectComposer(renderer);
 bloomComposer.renderToScreen = false;
 bloomComposer.setPixelRatio(Math.min(1, renderer.getPixelRatio() * 0.68));
 bloomComposer.addPass(new RenderPass(scene, camera));
-bloomComposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.18, 0.55, 0.06));
+const unrealBloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.18, 0.55, 0.06);
+bloomComposer.addPass(unrealBloomPass);
 
 const finalComposer = new EffectComposer(renderer);
 finalComposer.setPixelRatio(renderer.getPixelRatio());
@@ -302,7 +342,8 @@ const bloomCompositePass = new ShaderPass(
   new THREE.ShaderMaterial({
     uniforms: {
       baseTexture: { value: null },
-      bloomTexture: { value: bloomComposer.renderTarget2.texture }
+      bloomTexture: { value: bloomComposer.renderTarget2.texture },
+      uBloomGain: { value: 1.05 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -314,11 +355,12 @@ const bloomCompositePass = new ShaderPass(
     fragmentShader: `
       uniform sampler2D baseTexture;
       uniform sampler2D bloomTexture;
+      uniform float uBloomGain;
       varying vec2 vUv;
       void main() {
         vec4 base = texture2D(baseTexture, vUv);
         vec3 bloom = texture2D(bloomTexture, vUv).rgb;
-        gl_FragColor = vec4(base.rgb + bloom * 1.05, base.a);
+        gl_FragColor = vec4(base.rgb + bloom * uBloomGain, base.a);
       }
     `,
     depthWrite: false,
@@ -440,11 +482,36 @@ function getPhaseShares(styleId, evalRes) {
   return items.map(v => (v / sum) * 100);
 }
 
+function getRawMaterialShares(shapeData) {
+  const counts = [0, 0, 0, 0, 0, 0];
+  const meta = shapeData.meta;
+  const total = Math.max(1, meta.length / 4);
+  for (let i = 0; i < meta.length; i += 4) {
+    const r = Math.min(5, Math.max(0, Math.round(meta[i])));
+    counts[r]++;
+  }
+  return counts.map(c => (c / total) * 100);
+}
+
 function renderPhaseControls() {
   const t = I18N[currentLang];
-  const groupKey = isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
-  const phases = t.PHASE_GROUPS[groupKey];
-  const shares = getPhaseShares(activeStyleId, activeEvalResult);
+  let phases;
+  let shares;
+  if (activeRawMaterial) {
+    const ml = activeRawMaterial[currentLang];
+    phases = ml.phases.map((name, idx) => ({
+      id: idx,
+      code: name,
+      name,
+      color: activeRawMaterial.phaseColors[idx],
+      desc: `${ml.name} · ${ml.tag}`
+    }));
+    shares = getRawMaterialShares(activeShapeData);
+  } else {
+    const groupKey = isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
+    phases = t.PHASE_GROUPS[groupKey];
+    shares = getPhaseShares(activeStyleId, activeEvalResult);
+  }
 
   phaseBar.replaceChildren();
   phases.forEach((ph, idx) => {
@@ -460,17 +527,23 @@ function renderPhaseControls() {
   const allBtn = document.createElement("button");
   allBtn.className = `phase-pill ${isolatedRegion === -1 ? "active" : ""}`;
   allBtn.textContent = t.info.allPhases;
-  allBtn.addEventListener("click", () => setIsolatedRegion(-1));
+  allBtn.addEventListener("click", () => {
+    playMicroClick();
+    setIsolatedRegion(-1);
+  });
   phasePills.appendChild(allBtn);
 
   phases.forEach((ph, idx) => {
     const btn = document.createElement("button");
     btn.className = `phase-pill ${isolatedRegion === ph.id ? "active" : ""}`;
-    const pctText = !isHydrationStyle(activeStyleId) && idx < 4
+    const pctText = !activeRawMaterial && !isHydrationStyle(activeStyleId) && idx < 4
       ? ` ${activeEvalResult.phases[["c3s", "c2s", "c3a", "c4af"][idx]].toFixed(0)}%`
       : "";
     btn.innerHTML = `<span class="phase-dot" style="background:${ph.color}"></span>${ph.code}${pctText}`;
-    btn.addEventListener("click", () => setIsolatedRegion(isolatedRegion === ph.id ? -1 : ph.id));
+    btn.addEventListener("click", () => {
+      playMicroClick();
+      setIsolatedRegion(isolatedRegion === ph.id ? -1 : ph.id);
+    });
     phasePills.appendChild(btn);
   });
 
@@ -493,7 +566,25 @@ function updateInfoPanel() {
   const t = I18N[currentLang];
   const baseSpec = t.SPECIMENS[activeStyleId] || t.SPECIMENS[0];
 
-  if (isCustomSpecimen) {
+  if (activeRawMaterial) {
+    const ml = activeRawMaterial[currentLang];
+    const rawIdx = Math.max(0, RAW_MATERIALS.indexOf(activeRawMaterial));
+    const idxStr = String(rawIdx + 1).padStart(2, "0");
+    infoTag.textContent = `${t.materials.activeBadge} · ${ml.tag}`;
+    infoTitle.textContent = ml.name;
+    infoSubtitle.textContent = `${ml.formula} · ${ml.particleSize}`;
+    infoCopy.textContent = ml.summary;
+    infoMorphology.textContent = ml.morphology;
+    infoProcess.textContent = ml.opticsSem;
+    infoQuality.textContent = ml.cementRole;
+    navSelectedLabel.textContent = currentLang === "tr"
+      ? `HAMMADDE · ${idxStr} / ${RAW_MATERIALS.length}`
+      : `RAW MATERIAL · ${idxStr} / ${RAW_MATERIALS.length}`;
+    navCellName.textContent = ml.name;
+    ghostIndex.textContent = `M${idxStr}`;
+    document.documentElement.style.setProperty("--accent", activeRawMaterial.accent);
+    document.documentElement.style.setProperty("--accent-soft", activeRawMaterial.accentSoft);
+  } else if (isCustomSpecimen) {
     const isTr = currentLang === "tr";
     const ph = activeEvalResult.phases;
     const pet = activeEvalResult.petrography;
@@ -501,25 +592,33 @@ function updateInfoPanel() {
       ? (isTr ? "HİDRATASYON / SKM" : "HYD/SCM")
       : (isTr ? "KLİNKER" : "CLINKER");
     const caseDef = customCaseIdx !== null ? t.ACADEMY_CASES[customCaseIdx] : null;
+    const caseStr = caseDef ? String(customCaseIdx + 1).padStart(2, "0") : "";
     infoTag.textContent = caseDef
-      ? `${isTr ? "VAKA" : "CASE"} ${String(customCaseIdx + 1).padStart(2, "0")} • ${kindTag}`
+      ? `${isTr ? "VAKA" : "CASE"} ${caseStr} • ${kindTag}`
       : `${t.status.customSpecimen} • ${kindTag}`;
     infoTitle.textContent = caseDef ? caseDef.title : t.status.customSpecimen;
     infoSubtitle.textContent = `LSF ${activeEvalResult.moduli.lsf.toFixed(1)} · SM ${activeEvalResult.moduli.sm.toFixed(2)} · AM ${activeEvalResult.moduli.am.toFixed(2)} · ${Math.round(activeEvalResult.process.burningTemp)} °C`;
     infoCopy.textContent = `C₃S ${ph.c3s.toFixed(1)}% · C₂S ${ph.c2s.toFixed(1)}% · C₃A ${ph.c3a.toFixed(1)}% · C₄AF ${ph.c4af.toFixed(1)}% · f-CaO ${ph.freeCaO.toFixed(2)}%.`;
     infoMorphology.textContent = isTr
-      ? `Alit ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porozite %${pet.porosityPct.toFixed(1)}`
-      : `Alite ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porosity ${pet.porosityPct.toFixed(1)}%`;
+      ? `Alit ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porozite ~%${pet.porosityPct.toFixed(1)}`
+      : `Alite ~${Math.round(pet.aliteSizeUm)} µm · Δn ${pet.aliteBirefringence.toFixed(3)} · Porosity ~${pet.porosityPct.toFixed(1)}%`;
     infoProcess.textContent = isTr
-      ? `1450 °C Sıvı Faz: %${ph.liquid1450.toFixed(1)} · Mineral Katkı: %${activeEvalResult.process.scmPercent}`
-      : `Liquid 1450 °C: ${ph.liquid1450.toFixed(1)}% · SCM: ${activeEvalResult.process.scmPercent}%`;
+      ? `1450 °C Sıvı Faz: ~%${ph.liquid1450.toFixed(1)} · Mineral Katkı: %${activeEvalResult.process.scmPercent}`
+      : `Liquid 1450 °C: ~${ph.liquid1450.toFixed(1)}% · SCM: ${activeEvalResult.process.scmPercent}%`;
     infoQuality.textContent = isTr
-      ? `2g: ${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28g: ${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`
-      : `2d: ${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28d: ${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`;
+      ? `2g: ~${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28g: ~${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ~${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`
+      : `2d: ~${activeEvalResult.kpis.strength2dMPa.toFixed(1)} MPa · 28d: ~${activeEvalResult.kpis.strength28dMPa.toFixed(1)} MPa · ~${activeEvalResult.kpis.grindEnergyKwhT.toFixed(1)} kWh/t`;
+    navSelectedLabel.textContent = caseDef
+      ? `${isTr ? "VAKA" : "CASE"} · ${caseStr} / ${t.ACADEMY_CASES.length}`
+      : (isTr ? "SİMÜLATÖR ÇIKTISI" : "SIMULATOR OUTPUT");
     navCellName.textContent = caseDef ? caseDef.title : t.status.customSpecimen;
-    ghostIndex.textContent = "SIM";
+    ghostIndex.textContent = caseDef ? `V${caseStr}` : "SIM";
+    document.documentElement.style.setProperty("--accent", baseSpec.accent);
+    document.documentElement.style.setProperty("--accent-soft", baseSpec.accentSoft);
   } else {
     const spec = t.SPECIMENS[currentSpecimenIndex];
+    const specStr = String(currentSpecimenIndex + 1).padStart(2, "0");
+    const totalStr = String(t.SPECIMENS.length).padStart(2, "0");
     infoTag.textContent = spec.tag;
     infoTitle.textContent = spec.title;
     infoSubtitle.textContent = spec.subtitle;
@@ -527,15 +626,17 @@ function updateInfoPanel() {
     infoMorphology.textContent = spec.morphology;
     infoProcess.textContent = spec.process;
     infoQuality.textContent = spec.quality;
+    navSelectedLabel.textContent = `${t.controls.selectedLabel} · ${specStr} / ${totalStr}`;
     navCellName.textContent = spec.title;
-    ghostIndex.textContent = String(currentSpecimenIndex + 1).padStart(2, "0");
+    ghostIndex.textContent = specStr;
+    document.documentElement.style.setProperty("--accent", baseSpec.accent);
+    document.documentElement.style.setProperty("--accent-soft", baseSpec.accentSoft);
   }
 
-  document.documentElement.style.setProperty("--accent", baseSpec.accent);
-  document.documentElement.style.setProperty("--accent-soft", baseSpec.accentSoft);
   navDots.forEach((dot, i) => {
-    dot.classList.toggle("active", !isCustomSpecimen && i === currentSpecimenIndex);
-    dot.setAttribute("aria-current", !isCustomSpecimen && i === currentSpecimenIndex ? "true" : "false");
+    const active = !isCustomSpecimen && !activeRawMaterial && i === currentSpecimenIndex;
+    dot.classList.toggle("active", active);
+    dot.setAttribute("aria-current", active ? "true" : "false");
   });
 
   renderPhaseControls();
@@ -564,8 +665,8 @@ function renderMethodologyModal() {
       <ul>${m.equations.map(eq => `<li><code>${eq}</code></li>`).join("")}</ul>
     </div>
     <div>
-      <h4>${currentLang === "tr" ? "Bilimsel Kaynaklar" : "Scientific References"}</h4>
-      <ul>${m.references.map(ref => `<li>${ref}</li>`).join("")}</ul>
+      <h4>${currentLang === "tr" ? "Temel Literatür & Standartlar" : "Key Literature & Standards"}</h4>
+      <ul>${m.references.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener noreferrer">${ref.text}</a></li>`).join("")}</ul>
     </div>
     <div class="modal-credit">${m.credit}</div>
   `;
@@ -646,6 +747,7 @@ function buildSliderGroup(container, configs) {
         sharedUniforms.uReducingTint.value = nextVal;
         renderDirty = true;
       }
+      setSimDirty(true);
       refreshSimulatorReadout();
     });
 
@@ -666,7 +768,10 @@ function buildSimulatorControls() {
     btn.className = "preset-btn";
     btn.dataset.preset = key;
     btn.textContent = t.simulator.presets[key];
-    btn.addEventListener("click", () => applyPresetToSimulator(key));
+    btn.addEventListener("click", () => {
+      applyPresetToSimulator(key);
+      scheduleSimMorph(120);
+    });
     presetGrid.appendChild(btn);
   });
 
@@ -701,6 +806,7 @@ function buildSimulatorControls() {
   select.value = simState.sulfateBalance || "optimal";
   select.addEventListener("change", () => {
     simState.sulfateBalance = select.value;
+    setSimDirty(true);
     refreshSimulatorReadout();
   });
   sulfateSelectEl = select;
@@ -753,6 +859,7 @@ function syncBasisTabs() {
 function setBasis(basis) {
   simState.basis = basis;
   syncBasisTabs();
+  setSimDirty(true);
   refreshSimulatorReadout();
 }
 tabBasisClinker.addEventListener("click", () => setBasis("clinker"));
@@ -775,6 +882,7 @@ function applyPresetToSimulator(presetKey, override = {}) {
   document.querySelectorAll(".preset-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.preset === presetKey);
   });
+  setSimDirty(false);
   syncAllSliderDOM();
   refreshSimulatorReadout();
 }
@@ -790,6 +898,9 @@ function refreshSimulatorReadout() {
   const kpi = res.kpis;
   const pet = res.petrography;
 
+  // Yarı-ampirik model çıktısı: tek sayı yerine yaklaşık bir bant gösterilir.
+  const band = (v, abs, dec = 0, unit = "") =>
+    `≈ ${Math.max(0, v - abs).toFixed(dec)}–${(v + abs).toFixed(dec)}${unit}`;
   const cards = [
     { label: t.simulator.kpis.c3s, val: `${ph.c3s.toFixed(1)}%`, cls: ph.c3s >= 52 ? "ok" : "warn" },
     { label: t.simulator.kpis.c2s, val: `${ph.c2s.toFixed(1)}%`, cls: "" },
@@ -797,16 +908,16 @@ function refreshSimulatorReadout() {
     { label: t.simulator.kpis.c4af, val: `${ph.c4af.toFixed(1)}%`, cls: "" },
     {
       label: t.simulator.kpis.liquid,
-      val: `${ph.liquid1450.toFixed(1)}%`,
+      val: `~${ph.liquid1450.toFixed(1)}%`,
       cls: ph.liquid1450 < 20.5 || ph.liquid1450 > 28.5 ? "warn" : "ok"
     },
-    { label: t.simulator.kpis.aliteUm, val: `${Math.round(pet.aliteSizeUm)} µm`, cls: pet.aliteSizeUm > 42 ? "warn" : "ok" },
-    { label: t.simulator.kpis.str2d, val: `${kpi.strength2dMPa.toFixed(1)} MPa`, cls: kpi.strength2dMPa < 21 ? "warn" : "ok" },
-    { label: t.simulator.kpis.str28d, val: `${kpi.strength28dMPa.toFixed(1)} MPa`, cls: kpi.strength28dMPa < 45 ? "warn" : "ok" },
-    { label: t.simulator.kpis.grind, val: `${kpi.grindEnergyKwhT.toFixed(1)} kWh/t`, cls: kpi.grindEnergyKwhT > 39 ? "warn" : "ok" },
+    { label: t.simulator.kpis.aliteUm, val: `~${Math.round(pet.aliteSizeUm)} µm`, cls: pet.aliteSizeUm > 42 ? "warn" : "ok" },
+    { label: t.simulator.kpis.str2d, val: band(kpi.strength2dMPa, 2, 0, " MPa"), cls: kpi.strength2dMPa < 21 ? "warn" : "ok" },
+    { label: t.simulator.kpis.str28d, val: band(kpi.strength28dMPa, 3, 0, " MPa"), cls: kpi.strength28dMPa < 45 ? "warn" : "ok" },
+    { label: t.simulator.kpis.grind, val: band(kpi.grindEnergyKwhT, 2, 0, " kWh/t"), cls: kpi.grindEnergyKwhT > 39 ? "warn" : "ok" },
     {
       label: t.simulator.kpis.soundness,
-      val: `${kpi.soundnessLeChatelierMm.toFixed(1)} mm`,
+      val: band(kpi.soundnessLeChatelierMm, Math.max(1, kpi.soundnessLeChatelierMm * 0.15), 0, " mm"),
       cls: kpi.soundnessLeChatelierMm > 8 ? "danger" : kpi.soundnessLeChatelierMm > 3.5 ? "warn" : "ok"
     },
     {
@@ -814,7 +925,7 @@ function refreshSimulatorReadout() {
       val: t.simulator.settingLabels[kpi.settingDiagnosis],
       cls: kpi.settingDiagnosis === "normal" ? "ok" : "danger"
     },
-    { label: t.simulator.kpis.co2, val: `${Math.round(kpi.co2KgPerTon)} kg/t`, cls: kpi.co2KgPerTon < 620 ? "ok" : "" }
+    { label: t.simulator.kpis.co2, val: band(Math.round(kpi.co2KgPerTon / 10) * 10, 20, 0, " kg/t"), cls: kpi.co2KgPerTon < 620 ? "ok" : "" }
   ];
 
   simKpiGrid.replaceChildren();
@@ -824,6 +935,10 @@ function refreshSimulatorReadout() {
     div.innerHTML = `<span>${c.label}</span><strong>${c.val}</strong>`;
     simKpiGrid.appendChild(div);
   });
+  const note = document.createElement("p");
+  note.className = "kpi-note";
+  note.textContent = t.simulator.kpiNote;
+  simKpiGrid.appendChild(note);
 
   simAlerts.replaceChildren();
   res.alerts.forEach(al => {
@@ -866,10 +981,27 @@ function buildCustomSpecimen(state) {
   return entry;
 }
 
-btnApplySim.addEventListener("click", () => {
+let simMorphTimer = 0;
+
+function setSimDirty(flag) {
+  btnApplySim.classList.toggle("has-changes", Boolean(flag));
+}
+
+function applySimulatorTo3D() {
+  clearTimeout(simMorphTimer);
+  simMorphTimer = 0;
+  setSimDirty(false);
   const { data, styleId, res } = buildCustomSpecimen(simState);
   morphToShapeData(data, styleId, styleId, res, true);
-});
+}
+
+function scheduleSimMorph(delayMs = 120) {
+  clearTimeout(simMorphTimer);
+  simMorphTimer = setTimeout(applySimulatorTo3D, delayMs);
+}
+
+btnApplySim.addEventListener("click", applySimulatorTo3D);
+btnSimHide.addEventListener("click", () => setDrawer("none"));
 
 // Case Academy Logic
 function renderAcademy() {
@@ -912,7 +1044,12 @@ function renderAcademy() {
     btn.textContent = opt.label;
     btn.addEventListener("click", () => {
       caseAttempted.set(activeCase.id, optIdx);
-      if (opt.correct) solvedCases.add(activeCase.id);
+      if (opt.correct) {
+        solvedCases.add(activeCase.id);
+        playCaseCorrect();
+      } else {
+        playMicroClick();
+      }
       renderAcademy();
     });
     optsHost.appendChild(btn);
@@ -984,10 +1121,116 @@ function selectAcademyCase(idx) {
   renderAcademy();
 }
 
+// Raw Materials & SCMs Library Drawer (16 Materials + 3D Morphing)
+function renderMaterialsDrawer() {
+  const t = I18N[currentLang];
+  const mlUi = t.materials;
+  matTitle.textContent = mlUi.title;
+  matSubtitle.textContent = mlUi.subtitle;
+  btnApplyMat.textContent = mlUi.morphBtn;
+
+  const cats = RAW_MATERIAL_CATEGORIES[currentLang];
+  matCatTabs.replaceChildren();
+  cats.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = `mat-cat-btn ${selectedMaterialCat === cat.id ? "active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(selectedMaterialCat === cat.id));
+    btn.textContent = cat.label;
+    btn.addEventListener("click", () => {
+      selectedMaterialCat = cat.id;
+      const visible = selectedMaterialCat === "all"
+        ? RAW_MATERIALS
+        : RAW_MATERIALS.filter(m => m.category === selectedMaterialCat);
+      if (!visible.some(m => m.id === selectedMaterialId) && visible.length) {
+        selectedMaterialId = visible[0].id;
+      }
+      renderMaterialsDrawer();
+    });
+    matCatTabs.appendChild(btn);
+  });
+
+  const filtered = selectedMaterialCat === "all"
+    ? RAW_MATERIALS
+    : RAW_MATERIALS.filter(m => m.category === selectedMaterialCat);
+
+  matGrid.replaceChildren();
+  filtered.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = `mat-card-btn ${m.id === selectedMaterialId ? "active" : ""}`;
+    btn.innerHTML = `<span class="mat-swatch" style="background:${m.accent}"></span><span>${m[currentLang].name}</span>`;
+    btn.addEventListener("click", () => {
+      selectedMaterialId = m.id;
+      renderMaterialsDrawer();
+      scheduleRawMaterialMorph(m.id);
+    });
+    matGrid.appendChild(btn);
+  });
+
+  const sel = RAW_MATERIALS.find(m => m.id === selectedMaterialId) || RAW_MATERIALS[0];
+  const d = sel[currentLang];
+  matDetail.innerHTML = `
+    <div class="mat-detail-head">
+      <div class="mat-detail-tag">${d.tag}</div>
+      <h3>${d.name}</h3>
+      <div class="mat-detail-formula">${d.formula}</div>
+    </div>
+    <p class="mat-detail-summary">${d.summary}</p>
+    <div class="mat-spec-list">
+      <div class="mat-spec-row"><span>${mlUi.morphologyLabel}</span><strong>${d.morphology}</strong></div>
+      <div class="mat-spec-row"><span>${mlUi.opticsLabel}</span><strong>${d.opticsSem}</strong></div>
+      <div class="mat-spec-row"><span>${mlUi.sizeLabel}</span><strong>${d.particleSize}</strong></div>
+      <div class="mat-spec-row"><span>${mlUi.roleLabel}</span><strong>${d.cementRole}</strong></div>
+    </div>
+    <div class="mat-risk-box"><strong>${mlUi.riskLabel}:</strong> ${d.riskAlert}</div>
+    <div class="mat-ref-list">
+      <span style="font-size:8px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase;color:var(--faint)">${mlUi.refsLabel}</span>
+      ${d.references.map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer">↗ ${r.label}</a>`).join("")}
+    </div>
+  `;
+}
+
+let rawMaterialMorphTimer = 0;
+
+function scheduleRawMaterialMorph(materialId) {
+  clearTimeout(rawMaterialMorphTimer);
+  rawMaterialMorphTimer = setTimeout(() => {
+    rawMaterialMorphTimer = 0;
+    applyRawMaterial(materialId);
+  }, 120);
+}
+
+function applyRawMaterial(materialId) {
+  clearTimeout(rawMaterialMorphTimer);
+  rawMaterialMorphTimer = 0;
+  if (
+    (!transitioning && activeRawMaterial?.id === materialId) ||
+    (transitioning && pendingRawMaterial?.id === materialId && !queuedMorph)
+  ) {
+    return;
+  }
+  const mat = RAW_MATERIALS.find(m => m.id === materialId);
+  if (!mat) return;
+  let shapeData = rawMaterialCache.get(materialId);
+  if (!shapeData) {
+    const idx = RAW_MATERIALS.indexOf(mat);
+    shapeData = buildRawMaterialSpecimen(materialId, PARTICLE_COUNT, 0x51a90001 + idx * 7919);
+    rawMaterialCache.set(materialId, shapeData);
+  }
+  morphToShapeData(shapeData, mat.styleId, mat.styleId, SPECIMEN_EVALS[0], true, null, mat);
+}
+
+btnApplyMat.addEventListener("click", () => {
+  applyRawMaterial(selectedMaterialId);
+  setDrawer("none");
+});
+
 // Drawers & Modals Management
 function setDrawer(which) {
   const simOpen = which === "sim" && !simulatorPanel.classList.contains("open");
   const acadOpen = which === "acad" && !academyPanel.classList.contains("open");
+  const matOpen = which === "mat" && !materialsPanel.classList.contains("open");
+
   simulatorPanel.classList.toggle("open", simOpen);
   simulatorPanel.setAttribute("aria-hidden", String(!simOpen));
   btnSimulator.classList.toggle("active", simOpen);
@@ -998,11 +1241,24 @@ function setDrawer(which) {
   btnAcademy.classList.toggle("active", acadOpen);
   btnAcademy.setAttribute("aria-pressed", String(acadOpen));
 
+  materialsPanel.classList.toggle("open", matOpen);
+  materialsPanel.setAttribute("aria-hidden", String(!matOpen));
+  btnMaterials.classList.toggle("active", matOpen);
+  btnMaterials.setAttribute("aria-pressed", String(matOpen));
+
+  if (simOpen || acadOpen || matOpen) {
+    setBrightnessOpen(false);
+  }
   if (acadOpen) {
     selectAcademyCase(activeCaseIndex);
   }
+  if (matOpen) {
+    renderMaterialsDrawer();
+  }
 }
 
+btnMaterials.addEventListener("click", () => setDrawer("mat"));
+matClose.addEventListener("click", () => setDrawer("none"));
 btnSimulator.addEventListener("click", () => setDrawer("sim"));
 simClose.addEventListener("click", () => setDrawer("none"));
 btnAcademy.addEventListener("click", () => setDrawer("acad"));
@@ -1038,7 +1294,10 @@ function setMicroscopeMode(active) {
   syncMotionControls();
   renderDirty = true;
 }
-btnOnoMode.addEventListener("click", () => setMicroscopeMode(microscopeTarget < 0.5));
+btnOnoMode.addEventListener("click", () => {
+  playMicroClick();
+  setMicroscopeMode(microscopeTarget < 0.5);
+});
 
 onoSliceRange.addEventListener("input", () => {
   sliceZ = Number(onoSliceRange.value);
@@ -1053,7 +1312,11 @@ function setExplodeMode(active) {
   btnExplode.setAttribute("aria-pressed", String(active));
   renderDirty = true;
 }
-btnExplode.addEventListener("click", () => setExplodeMode(explodeTarget < 0.5));
+btnExplode.addEventListener("click", () => {
+  const expanding = explodeTarget < 0.5;
+  playExplode(expanding);
+  setExplodeMode(expanding);
+});
 
 // Annotated Petrography Overlay
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1215,10 +1478,10 @@ function setAnatomyActive(active) {
 btnAnatomy.addEventListener("click", () => setAnatomyActive(!anatomyActive));
 
 // Specimen Morphing
-function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx = null) {
+function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx = null, rawMat = null) {
   if (transitioning) {
     // Geçiş sürerken gelen istek atılmaz; en son istek geçiş bitince çalışır
-    queuedMorph = () => morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx);
+    queuedMorph = () => morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes, customFlag, caseIdx, rawMat);
     return;
   }
   if (anatomyActive) setAnatomyActive(false);
@@ -1236,10 +1499,12 @@ function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes,
   pendingEvalResult = nextEvalRes;
   pendingIsCustom = customFlag;
   pendingCustomCase = caseIdx;
+  pendingRawMaterial = rawMat;
 
   morphProgress = 0;
   transitioning = true;
   renderDirty = true;
+  playMorph(nextStyleId);
   document.body.classList.add("is-morphing");
   stateCopy.textContent = I18N[currentLang].status.morphing;
   btnPrev.disabled = true;
@@ -1250,12 +1515,37 @@ function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes,
 function morphToPreset(index) {
   const len = SPECIMEN_SHAPES.length;
   const idx = ((index % len) + len) % len;
-  if (!isCustomSpecimen && idx === currentSpecimenIndex) return;
+  if (!isCustomSpecimen && !activeRawMaterial && idx === currentSpecimenIndex) return;
   morphToShapeData(SPECIMEN_SHAPES[idx], idx, idx, SPECIMEN_EVALS[idx], false);
 }
 
-btnPrev.addEventListener("click", () => morphToPreset(currentSpecimenIndex - 1));
-btnNext.addEventListener("click", () => morphToPreset(currentSpecimenIndex + 1));
+function stepNavigation(delta) {
+  if (transitioning) return;
+  if (activeRawMaterial) {
+    const idx = Math.max(0, RAW_MATERIALS.findIndex(m => m.id === activeRawMaterial.id));
+    const nextIdx = (idx + delta + RAW_MATERIALS.length) % RAW_MATERIALS.length;
+    const nextMat = RAW_MATERIALS[nextIdx];
+    selectedMaterialId = nextMat.id;
+    if (selectedMaterialCat !== "all" && nextMat.category !== selectedMaterialCat) {
+      selectedMaterialCat = "all";
+    }
+    if (materialsPanel.classList.contains("open")) {
+      renderMaterialsDrawer();
+    }
+    applyRawMaterial(nextMat.id);
+    return;
+  }
+  if (customCaseIdx !== null) {
+    const cases = I18N[currentLang].ACADEMY_CASES;
+    const nextIdx = (customCaseIdx + delta + cases.length) % cases.length;
+    selectAcademyCase(nextIdx);
+    return;
+  }
+  morphToPreset(currentSpecimenIndex + delta);
+}
+
+btnPrev.addEventListener("click", () => stepNavigation(-1));
+btnNext.addEventListener("click", () => stepNavigation(1));
 navDots.forEach(dot => dot.addEventListener("click", () => morphToPreset(Number(dot.dataset.shape))));
 
 // Motion & View Controls
@@ -1312,6 +1602,52 @@ btnReset.addEventListener("click", () => {
   renderDirty = true;
 });
 
+function setSceneBrightness(pct) {
+  const clamped = Math.max(40, Math.min(150, Number(pct) || 100));
+  const scale = clamped / 100;
+  renderer.toneMappingExposure = 1.25 * scale;
+  unrealBloomPass.strength = 1.18 * scale;
+  bloomCompositePass.uniforms.uBloomGain.value = 1.05 * (0.65 + 0.35 * scale);
+  brightnessRange.value = String(clamped);
+  brightnessVal.textContent = `${Math.round(clamped)}%`;
+  renderDirty = true;
+}
+
+function setBrightnessOpen(open) {
+  brightnessPopover.classList.toggle("open", open);
+  brightnessPopover.setAttribute("aria-hidden", String(!open));
+  btnBrightness.classList.toggle("active", open);
+  btnBrightness.setAttribute("aria-pressed", String(open));
+}
+
+btnBrightness.addEventListener("click", event => {
+  event.stopPropagation();
+  setBrightnessOpen(!brightnessPopover.classList.contains("open"));
+});
+brightnessRange.addEventListener("input", () => setSceneBrightness(brightnessRange.value));
+btnBrightnessReset.addEventListener("click", () => setSceneBrightness(100));
+document.addEventListener("pointerdown", event => {
+  if (brightnessPopover.classList.contains("open") && !event.target.closest(".dock-pop-wrap")) {
+    setBrightnessOpen(false);
+  }
+});
+
+function syncSoundControl() {
+  const on = isSoundEnabled();
+  const t = I18N[currentLang];
+  btnSound.classList.toggle("active", on);
+  btnSound.setAttribute("aria-pressed", String(on));
+  btnSound.querySelector("svg").innerHTML = on
+    ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>'
+    : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>';
+  tipSound.textContent = on ? t.controls.soundOnTip : t.controls.soundOffTip;
+}
+
+btnSound.addEventListener("click", () => {
+  toggleSound();
+  syncSoundControl();
+});
+
 function setCameraForViewport() {
   const aspect = innerWidth / innerHeight;
   camera.aspect = aspect;
@@ -1363,12 +1699,18 @@ function applyLanguage(lang) {
 
   lblOnoMode.textContent = t.controls.viewOno;
   lblExplode.textContent = t.controls.explode;
+  lblMaterials.textContent = t.controls.materials;
   lblSimulator.textContent = t.controls.simulator;
   lblAcademy.textContent = t.controls.academy;
   tipDrift.textContent = t.controls.driftTip;
   tipReset.textContent = t.controls.resetTip;
   tipAnatomy.textContent = anatomyActive ? t.controls.anatomyCloseTip : t.controls.anatomyTip;
   tipMethodology.textContent = t.controls.methodology;
+  tipBrightness.textContent = t.controls.brightnessTip;
+  lblBrightness.textContent = t.controls.brightnessLabel;
+  brightnessRange.setAttribute("aria-label", t.controls.brightnessLabel);
+  btnBrightnessReset.textContent = t.controls.brightnessReset;
+  syncSoundControl();
   navSelectedLabel.textContent = t.controls.selectedLabel;
   interactionHint.innerHTML = t.controls.hint;
 
@@ -1394,9 +1736,11 @@ function applyLanguage(lang) {
   simKpiLabel.textContent = t.simulator.kpiSection;
   simKpiDisclaimer.textContent = t.simulator.kpiDisclaimer;
   btnApplySim.textContent = t.simulator.applyBtn;
+  btnSimHide.textContent = t.simulator.hideBtn;
 
   renderOnoLegend();
   renderMethodologyModal();
+  renderMaterialsDrawer();
   buildSimulatorControls();
   renderAcademy();
   updateInfoPanel();
@@ -1412,12 +1756,13 @@ btnLang.addEventListener("click", () => {
 window.addEventListener("keydown", event => {
   if (event.target.closest("input, textarea, select")) return;
   if (event.key === "Escape") {
+    if (brightnessPopover.classList.contains("open")) { setBrightnessOpen(false); return; }
     if (methodologyModal.classList.contains("open")) { setMethodologyOpen(false); return; }
     if (anatomyActive) { setAnatomyActive(false); return; }
-    if (simulatorPanel.classList.contains("open") || academyPanel.classList.contains("open")) { setDrawer("none"); return; }
+    if (simulatorPanel.classList.contains("open") || academyPanel.classList.contains("open") || materialsPanel.classList.contains("open")) { setDrawer("none"); return; }
   }
-  if (!anatomyActive && event.key === "ArrowLeft") morphToPreset(currentSpecimenIndex - 1);
-  if (!anatomyActive && event.key === "ArrowRight") morphToPreset(currentSpecimenIndex + 1);
+  if (!anatomyActive && event.key === "ArrowLeft") stepNavigation(-1);
+  if (!anatomyActive && event.key === "ArrowRight") stepNavigation(1);
   if (event.code === "Space" && !event.target.closest("button")) {
     event.preventDefault();
     if (!anatomyActive) {
@@ -1483,6 +1828,7 @@ function animate(frameTime = performance.now()) {
       activeEvalResult = pendingEvalResult;
       isCustomSpecimen = pendingIsCustom;
       customCaseIdx = pendingCustomCase;
+      activeRawMaterial = pendingRawMaterial;
 
       sharedUniforms.uCurrentShape.value = activeStyleId;
       sharedUniforms.uTargetShape.value = activeStyleId;

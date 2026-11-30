@@ -27,9 +27,15 @@ export const I18N = {
       view3D: "3D Parçacık",
       viewOno: "2D Ono Mikroskop",
       explode: "Faz Ayrıştır",
+      materials: "Hammadde & Katkılar",
       simulator: "Proses Simülatörü",
       academy: "Vaka Akademisi",
       methodology: "Metodoloji & Kaynaklar",
+      brightnessTip: "Parlaklık & parıltı",
+      brightnessLabel: "Parlaklık",
+      brightnessReset: "Sıfırla",
+      soundOnTip: "Ses efektlerini kapat",
+      soundOffTip: "Mikro ses efektleri (kapalı)",
       driftTip: "Otomatik dönüş",
       pauseTip: "Hareketi duraklat",
       resumeTip: "Hareketi sürdür",
@@ -357,7 +363,10 @@ export const I18N = {
         false_set_hot_mill: "Sıcak Değirmen / Yalancı Priz",
         reducing_kiln: "İndirgen Fırın Atmosferi",
         high_liquid_ring: "Yüksek Sıvı Faz / Halka Riski",
-        lc3_green: "LC³ Yeşil Çimento"
+        lc3_green: "LC³ Yeşil Çimento",
+        steel_slag_expansion: "Çelik Cürufu (f-CaO / MgO Riski)",
+        fayalite_flux_clinker: "Fayalit / Bakır Cürufu Akısı",
+        calcined_clay_kaolinite: "Kaolinitik Kalsine Kil (LC³)"
       },
       chemSection: "Klinker Kimyası",
       processSection: "Fırın & Soğutucu Rejimi",
@@ -395,9 +404,11 @@ export const I18N = {
         "24 Saat (Erken Sertleşme)",
         "28 Gün (Olgun Matris)"
       ],
-      applyBtn: "3D Mikro Yapıyı Üret & Morph Et",
+      applyBtn: "3D Üret & Morph Et",
+      hideBtn: "Paneli Gizle & 3D İncele",
       kpiSection: "Anlık Mineraloji & Performans Tahmini",
-      kpiDisclaimer: "Yarı-ampirik eğitim modeli (Bogue + Lea-Parker + Ono prensipleri)",
+      kpiDisclaimer: "Yarı-ampirik eğitim ve eğilim modeli (Bogue + Lea-Parker + Ono); gerçek proses sorunlarında birden fazla etken birlikte rol oynayabilir.",
+      kpiNote: "Değerler yarı-ampirik model tahminidir (yaklaşık bant); ölçüm veya garanti değildir.",
       kpis: {
         c3s: "Alit (C₃S)",
         c2s: "Belit (C₂S)",
@@ -413,32 +424,34 @@ export const I18N = {
         co2: "Karbon Ayak İzi"
       },
       settingLabels: {
-        normal: "Normal (145 dk)",
+        normal: "Normal (~120–180 dk)",
         flash_set_risk: "Ani Priz Riski!",
         false_set_risk: "Yalancı Priz Riski!",
         retarded: "Gecikmiş Priz"
       },
       alerts: {
-        OPTIMAL_CLINKER: "Kimya, sıvı faz ve soğutma dengeli — referans klinker kalitesi.",
-        HIGH_FREE_CAO: "Yüksek serbest kireç ({fcao}%)! Le Chatelier genleşmesi {lch} mm sınırında; pişme veya farin inceliğini kontrol edin.",
-        MODERATE_FREE_CAO: "Orta düzeyde serbest kireç ({fcao}%) — brülör ısısı veya kireç taşı tane boyutunu izleyin.",
-        LOW_LIQUID: "Düşük 1450 °C sıvı fazı ({liq}%) — zor pişen farin ve kararsız fırın kaplaması (coating) riski.",
-        HIGH_LIQUID: "Aşırı 1450 °C sıvı fazı ({liq}%) — döner fırında halka (ring), kardan adam (snowman) ve refrakter aşınma riski.",
-        COARSE_ALITE: "Aşırı iri Alit ({size} µm) — öğütme enerjisi {kwh} kWh/t seviyesine tırmanıyor.",
-        SLOW_COOLING: "Yavaş soğutma — Alit bozunumu ve prizmatik C₃A ({c3a}%) nedeniyle slump kaybı riski.",
-        REDUCING_ATMOSPHERE: "İndirgeyici CO atmosferi (%{co}) — Fe³⁺ → Fe²⁺ indirgenmesi Aliti bozundurarak dayanımı düşürür.",
-        FLASH_SET: "Yetersiz sülfat veya yüksek prizmatik C₃A — beton santralinde ani priz (flash set) tehlikesi!",
-        FALSE_SET: "Değirmen aşırı sıcak (>115 °C) — dehidrate alçı nedeniyle yalancı priz (false set) riski!",
-        COARSE_RAW_MEAL: "Yüksek farin 90/200 µm kalıntısı — mikroskopta Belit & serbest kireç kümeleri oluşuyor."
+        OPTIMAL_CLINKER: "Kimya, sıvı faz ve soğutma dengeli görünüyor — referans klinker aralığına yakın.",
+        HIGH_FREE_CAO: "Serbest kireç yüksek görünüyor (yaklaşık %{fcao}). Model, Le Chatelier genleşmesinin sınıra yaklaşabileceğini veya aşabileceğini gösteriyor (yaklaşık {lch} mm). Pişme, farin inceliği ve homojenite birlikte kontrol edilmeli.",
+        MODERATE_FREE_CAO: "Serbest kireç orta düzeyde (yaklaşık %{fcao}) — brülör ısısı, kalsit tane boyutu ve harman kararlılığı birlikte izlenmeli.",
+        LOW_LIQUID: "Düşük 1450 °C sıvı fazı (~{liq}%) — zor pişen farin ve kararsız fırın kaplaması (coating) eğilimi.",
+        HIGH_LIQUID: "Yüksek 1450 °C sıvı fazı (~{liq}%) — döner fırında halka (ring), kardan adam (snowman) ve refrakter aşınma riski artabilir.",
+        COARSE_ALITE: "İri Alit eğilimi (~{size} µm) — yüksek öğütme enerjisi (~{kwh} kWh/t) olasılığı; değirmen devresi ve gözeneklilikle birlikte değerlendirilmeli.",
+        SLOW_COOLING: "Yavaş soğutma — Alit bozunumu ve prizmatik C₃A ({c3a}%) slump kaybı riskini artırabilir.",
+        REDUCING_ATMOSPHERE: "İndirgeyici CO atmosferi (~%{co}) — Fe³⁺ → Fe²⁺ indirgenmesi Alit bozunumu ve dayanım kaybı riskini artırabilir; yanma havası kontrol edilmeli.",
+        FLASH_SET: "Yetersiz çözünür sülfat veya prizmatik C₃A — ani priz (flash set) olasılığı; sülfat formu, alkaliler ve katkı uyumu birlikte incelenmeli.",
+        FALSE_SET: "Yüksek değirmen sıcaklığı (>115 °C) — dehidrate alçı kaynaklı yalancı priz (false set) olasılığı; öğütme sıcaklığı ve sülfat fazları doğrulanmalı.",
+        COARSE_RAW_MEAL: "Yüksek farin 90/200 µm kalıntısı — mikroskopta Belit & serbest kireç kümelenmesi eğilimi; separatör ve farin homojenitesi izlenmeli.",
+        MODERATE_MGO: "MgO {mgo}%: yaklaşık %2'nin üstü sıvı faza girmez, periklaz olarak kristalleşir; geç dönem genleşme (otoklav) riski izlenmeli. EN 197-1 klinker sınırı %5,0.",
+        HIGH_MGO: "MgO {mgo}% — EN 197-1 klinker sınırını (%5,0) aşıyor! Periklazın geç hidratasyonu otoklav genleşmesi yapar (ASTM C150 sınırı %6,0; otoklav ≤ %0,80)."
       }
     },
     academy: {
       title: "Vaka Akademisi",
-      subtitle: "Gerçek vardiya verisini 3D & 2D Ono mikroskopunda incele, kök nedeni bul",
+      subtitle: "Vardiya verisini 3D & 2D Ono mikroskopunda incele, baskın olası kök nedeni değerlendir",
       scoreLabel: "Tamamlanan Vaka",
       telemetryTitle: "Laboratuvar & Proses Verisi",
       inspectHint: "Sol ve üstteki araçlarla 2D Ono Mikroskobu veya Faz Ayrıştırmayı açıp kristalleri inceleyebilirsiniz.",
-      correctBadge: "Doğru Teşhis!",
+      correctBadge: "En Tutarlı Açıklama Seçildi",
       wrongBadge: "Tekrar Değerlendir",
       nextCase: "Sonraki Vaka →"
     },
@@ -449,22 +462,22 @@ export const I18N = {
         presetKey: "overburned_slow_cool",
         title: "Vaka 01 · Dayanım Düşüşü & Yüksek Değirmen Enerjisi (kWh/t)",
         telemetry: "LSF: 95.5 · f-CaO: %0.5 · Blaine: 3500 cm²/g · 2 Günlük Dayanım: -4.1 MPa · Değirmen: +9 kWh/t",
-        prompt: "Serbest kireç çok düşük (%0.5) olmasına rağmen 2 günlük dayanım 4 MPa düştü ve çimento değirmeninin özgül enerjisi 41 kWh/t'a çıktı. 2D Ono mikroskobunda dev (58 µm) Alit ve kemirilmiş kenarlar görülüyor. Kök neden ve aksiyon nedir?",
+        prompt: "Serbest kireç çok düşük (%0.5) olmasına rağmen 2 günlük dayanım 4 MPa düştü ve çimento değirmeninin özgül enerjisi 41 kWh/t'a çıktı. 2D Ono mikroskobunda dev (58 µm) Alit ve kemirilmiş kenarlar görülüyor. Baskın olası kök neden ve öncelikli aksiyon nedir?",
         options: [
           {
             label: "A) Aşırı pişme + yavaş soğutma: alev boyu kısaltılıp yakıt düşürülmeli, soğutucunun 1. bölmesinin soğutma havası artırılmalı.",
             correct: true,
-            feedback: "Doğru! %0.5 f-CaO çoğu zaman 'harika pişmiş' izlenimi verir; oysa aşırı sıcaklık (1505 °C) Alitleri dev boyutlara büyütüp gözenekleri kapatarak öğütmeyi zorlaştırır, yavaş soğuma ise C₃S yüzeyini bozundurarak 2 günlük dayanımı düşürür."
+            feedback: "Bulguyla en tutarlı açıklama bu. %0.5 f-CaO çoğu zaman 'harika pişmiş' izlenimi verir; oysa aşırı sıcaklık (1505 °C) Alitleri iri boyutlara büyütüp öğütmeyi zorlaştırabilir, yavaş soğuma ise C₃S yüzeyini bozundurarak 2 günlük dayanımı düşürebilir. (Sahada değirmen PSD/Blaine ve XRD ile birlikte teyit edilmelidir.) Ayrıca katkı verebilir: düşük porozite, klinker alkali-sülfat dengesi ve değirmen devresi. Ayırmak için: klinker mikroskobu/XRD ile Alit boyutu, değirmen PSD'si ve Blaine karşılaştırması istenebilir."
           },
           {
             label: "B) Farindeki kireç oranı düşük: LSF 96'dan 102'ye çıkarılmalı ve fırın sıcaklığı daha da yükseltilmeli.",
             correct: false,
-            feedback: "Yanlış! LSF'yi 102'ye çekmek ve fırını daha da ısıtmak aşırı pişmeyi ve öğütme enerjisi sorununu ağırlaştırır, ayrıca serbest kireci artırır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. LSF'yi 102'ye çekmek ve fırını daha da ısıtmak aşırı pişmeyi ve öğütme enerjisi sorununu ağırlaştırır, ayrıca serbest kireci artırır."
           },
           {
             label: "C) Alçıtaşı yetersiz: çimentoya %2 ekstra doğal alçıtaşı ilave edilmeli.",
             correct: false,
-            feedback: "Yanlış! Sorun priz değil; 58 µm iri Alit kristalleri ve %11'e düşmüş porozitenin yol açtığı düşük öğütülebilirlik ile Alit yüzey reaktivitesinin azalmasıdır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Başlıca etken priz değil; 58 µm iri Alit kristalleri ve %11'e düşmüş porozitenin yol açtığı düşük öğütülebilirlik ile Alit yüzey reaktivitesinin azalmasıdır."
           }
         ]
       },
@@ -474,22 +487,22 @@ export const I18N = {
         presetKey: "coarse_raw_meal",
         title: "Vaka 02 · LSF Normal ama Le Chatelier > 11 mm!",
         telemetry: "LSF: 93.0 · f-CaO: %3.1 · 90 µm Elek Üstü: %18.5 · Le Chatelier: 11.4 mm (UYGUNSUZ)",
-        prompt: "Kimyasal modüller (LSF 93) normal görünürken klinkerin serbest kireci %3.1 çıktı; 3D/2D görünümde sıkı Belit kümeleri ile serbest kireç adacıkları var. Ne yapılmalı?",
+        prompt: "Kimyasal modüller (LSF 93) normal görünürken klinkerin serbest kireci %3.1 çıktı; 3D/2D görünümde sıkı Belit kümeleri ile serbest kireç adacıkları var. Öncelikli hangi aksiyon bu tabloyu iyileştirir?",
         options: [
           {
             label: "A) Çimento değirmeninde Blaine değerini 4500 cm²/g'a çıkarmak.",
             correct: false,
-            feedback: "Yanlış! Çimentoyu daha ince öğütmek kümelenmiş serbest kireçten kaynaklanan genleşme riskini ortadan kaldırmaz, yalnızca değirmen enerjisini artırır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Çimentoyu daha ince öğütmek kümelenmiş serbest kireçten kaynaklanan genleşme riskini ortadan kaldırmaz, yalnızca değirmen enerjisini artırır."
           },
           {
             label: "B) Farin değirmeni separatörünü sıkarak >90 µm ve >200 µm kuvars/kalsit kalıntısını düşürmek.",
             correct: true,
-            feedback: "Doğru teşhis! İri kuvars Belit yuvalarına, iri kalsit ise serbest kireç adacıklarına dönüşür. Fırını aşırı yakmak yerine farini inceltmek hem yakıtı korur hem de Le Chatelier genleşmesini düşürür."
+            feedback: "Bulguyla en tutarlı açıklama bu. İri kuvars Belit yuvalarına, iri kalsit ise serbest kireç adacıklarına dönüşme eğilimindedir. Fırını aşırı yakmak yerine farini inceltmek yakıtı korur ve genleşme riskini azaltır. (Sahada harman homojenitesi ve fırın alev profili de birlikte doğrulanmalıdır.) Ayrıca katkı verebilir: harman homojenitesi, alev profili ve yetersiz kalma süresi. Ayırmak için: farin 90/200 µm elek analizi, serbest kireç ve klinker mikroskobu istenebilir."
           },
           {
             label: "C) Soğutucu hızını %50 yavaşlatmak.",
             correct: false,
-            feedback: "Yanlış! Yavaş soğuma C₃S'yi C₂S + serbest kireçe bozundurarak sorunu daha da büyütür."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Yavaş soğuma C₃S'yi C₂S + serbest kireçe bozundurarak sorunu daha da büyütür."
           }
         ]
       },
@@ -499,22 +512,22 @@ export const I18N = {
         presetKey: "high_alkali_flash",
         title: "Vaka 03 · Beton Santralinden Ani Çökme (Slump) Kaybı Şikayeti",
         telemetry: "AM: 2.20 · Na₂Oeq: %1.25 · Klinker SO₃: %0.40 · Soğutma: yavaş · Priz başlangıcı: 25 dk!",
-        prompt: "Mikser kamyonu şantiyeye varmadan beton sertleşiyor. Klinker yüksek alkalili ve sülfatça fakir; 2D Ono'da iri prizmatik/ortorombik C₃A çıtaları görülüyor. Hidratasyon mekanizmasında ne eksik?",
+        prompt: "Mikser kamyonu şantiyeye varmadan beton sertleşiyor. Klinker yüksek alkalili ve sülfatça fakir; 2D Ono'da iri prizmatik/ortorombik C₃A çıtaları görülüyor. Bu verilerde öne çıkan olası hidratasyon dengesizliği nedir?",
         options: [
           {
             label: "A) Prizmatik/ortorombik C₃A çok hızlı su çekiyor; klinker SO₃/alkali dengesi ve çözünür alçıtaşı/hemihidrat optimizasyonu ile hızlı bir etrenjit kalkanı kurulmalı.",
             correct: true,
-            feedback: "Tam isabet! Düşük sülfatizasyon + yavaş soğuma ortorombik/prizmatik C₃A oluşturur. Çözünür sülfat yetersiz kalınca C₃A hemen hidrate olup ani prize yol açar. Soğutma hızlandırılmalı ve optimum sülfat dengesi sağlanmalıdır."
+            feedback: "Bulguyla en tutarlı açıklama bu. Düşük sülfatizasyon + yavaş soğuma ortorombik/prizmatik C₃A oluşumunu artırır; çözünür sülfat yetersiz kaldığında ani priz eğilimi doğar. (Sahada çimento sıcaklığı, katkı/PCE uyumu ve ön hidratasyon da ayrıca kontrol edilmelidir.) Ayrıca katkı verebilir: yüksek çimento sıcaklığı, ön hidratasyon ve katkı (PCE) uyumsuzluğu. Ayırmak için: kalorimetri, mini-slump, çözünür sülfat ve çimento sıcaklığı ölçümü istenebilir."
           },
           {
             label: "B) Alit oranı çok düşük; fırın sıcaklığı 1520 °C'ye çıkarılmalı.",
             correct: false,
-            feedback: "Yanlış! Ani prizin sorumlusu C₃S değil, C₃A–sülfat dengesizliğidir."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Ani prizin sorumlusu C₃S değil, C₃A–sülfat dengesizliğidir."
           },
           {
             label: "C) Çimento değirmeni sıcaklığı 145 °C'ye çıkarılarak alçıtaşının tamamı anhidrite dönüştürülmeli.",
             correct: false,
-            feedback: "Yanlış! Aşırı dehidrate olmuş alçıtaşı yalancı priz riski yaratır ve çözünürlük dengesini daha da bozar."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Aşırı dehidrate olmuş alçıtaşı yalancı priz riski yaratır ve çözünürlük dengesini daha da bozar."
           }
         ]
       },
@@ -529,17 +542,17 @@ export const I18N = {
           {
             label: "A) Kalsine kildeki reaktif alümina ve silika, Portlandit Ca(OH)₂'yi tüketip ikincil C-(A)-S-H ve karboalüminat üreterek kapiler gözenekleri tıkar.",
             correct: true,
-            feedback: "Mükemmel! LC³ kimyasında kalsine kil + kalker sinerjisi zayıf Ca(OH)₂ plakalarını yoğun ikincil C-A-S-H ve monokarboalüminatlara dönüştürerek kapiler ağı keser ve klinker tasarrufuna rağmen 28 günlük dayanımı yakalar."
+            feedback: "Bulguyla en tutarlı açıklama bu. LC³ kimyasında kalsine kil + kalker sinerjisi zayıf Ca(OH)₂ plakalarını yoğun ikincil C-A-S-H ve monokarboalüminatlara dönüştürerek kapiler ağı keser ve klinker tasarrufuna rağmen 28 günlük dayanımı yakalar. Ayrıca etkili olur: kilin kaolinit içeriği ve inceliği, sülfat dengesi ve su ihtiyacı. Ayırmak için: kilin kaolinit içeriği (TGA/XRD), kalorimetri ve R³ testi istenebilir."
           },
           {
             label: "B) Kalsine kil klinkerin yerine doğrudan Alite dönüşür.",
             correct: false,
-            feedback: "Yanlış! Kalsine kil bir puzolandır; Alit gibi doğrudan suyla değil, klinker hidratasyonundan çıkan Ca(OH)₂ ile reaksiyona girer."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Kalsine kil bir puzolandır; Alit gibi doğrudan suyla değil, klinker hidratasyonundan çıkan Ca(OH)₂ ile reaksiyona girer."
           },
           {
             label: "C) Portlandit miktarını iki katına çıkarmak için sisteme serbest kireç eklenir.",
             correct: false,
-            feedback: "Yanlış! Yüksek miktarda serbest kireç hacim genleşmesi (Le Chatelier) hatasına yol açar."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Yüksek miktarda serbest kireç hacim genleşmesi (Le Chatelier) hatasına yol açar."
           }
         ]
       },
@@ -549,22 +562,22 @@ export const I18N = {
         presetKey: "en_cem1_sr3",
         title: "Vaka 05 · Sülfatlı Zeminde Temel Betonunda Genleşme ve Çatlama",
         telemetry: "AM: 0.85 · C₃A (Bogue): ≤ %3 · Ortam: sülfat içeren yeraltı suyu · Hedef sınıf: CEM I-SR3",
-        prompt: "Sülfat içeren yeraltı suyuyla temas eden temel betonunda gecikmiş etrenjit kaynaklı genleşme ve çatlama gözleniyor. EN 197-1'in SR sınıfları klinkerde hangi özelliği sınırlar ve klinker kimyasında bunu hangi yöntemle sağlarsınız?",
+        prompt: "Sülfat içeren yeraltı suyuyla temas eden temel betonunda sülfat saldırısına bağlı etrenjit/alçı oluşumuyla genleşme ve çatlama gözleniyor. EN 197-1'in SR sınıfları klinkerde hangi özelliği sınırlar ve klinker kimyasında bunu hangi yöntemle sağlarsınız?",
         options: [
           {
             label: "A) C₃A içeriğini sınırlamak (SR3 için ≤ %3): Fe₂O₃ artırılıp Al₂O₃ düşürülerek alümin modülü (AM) azaltılmalı.",
             correct: true,
-            feedback: "Doğru! Sülfata dayanıklı çimentolarda C₃A, EN 197-1'de SR 0 / SR 3 / SR 5 sınıflarına göre sırasıyla %0 / ≤ %3 / ≤ %5 ile sınırlanır. C₃A, Bogue'ya göre 2.65·Al₂O₃ − 1.69·Fe₂O₃ ile hesaplandığından AM düşürülerek azaltılır."
+            feedback: "Bulguyla en tutarlı açıklama bu. Sülfata dayanıklı çimentolarda C₃A, EN 197-1'de SR 0 / SR 3 / SR 5 sınıflarına göre sırasıyla %0 / ≤ %3 / ≤ %5 ile sınırlanır. C₃A, Bogue'ya göre 2.65·Al₂O₃ − 1.69·Fe₂O₃ ile hesaplandığından AM düşürülerek azaltılır. Ayrıca katkı verebilir: yüksek su/çimento oranı, beton geçirimliliği, SCM kullanımı ve sülfat türü/derişimi. Ayırmak için: gerçek sülfat türü ve derişimi ile XRD/SEM ile etrenjit-alçı tespiti istenebilir."
           },
           {
             label: "B) C₃S içeriğini artırmak için LSF'yi 100'e yaklaştırmak.",
             correct: false,
-            feedback: "Yanlış! Sülfat saldırısının hedefi C₃A ve portlandit/monosülfat fazlarıdır; C₃S artışı sorunu çözmez, aksine serbest kireç riskini artırır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Sülfat saldırısının hedefi C₃A ve portlandit/monosülfat fazlarıdır; C₃S artışı sorunu çözmez, aksine serbest kireç riskini artırır."
           },
           {
             label: "C) Çimentoyu daha ince öğütüp Blaine değerini yükseltmek.",
             correct: false,
-            feedback: "Yanlış! İnce öğütme erken dayanımı artırabilir ama C₃A kaynaklı sülfat genleşmesini ortadan kaldırmaz."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. İnce öğütme erken dayanımı artırabilir ama C₃A kaynaklı sülfat genleşmesini ortadan kaldırmaz."
           }
         ]
       },
@@ -579,17 +592,17 @@ export const I18N = {
           {
             label: "A) Belit zengin klinker: C₃S ≤ %35, C₂S ≥ %40, C₃A ≤ %7; bunun için LSF düşük tutulur.",
             correct: true,
-            feedback: "Doğru! Düşük LSF ve yüksek silis modülü Belit zengin klinker verir; C₃S ve C₃A'nın hidratasyon ısısı yüksektir. Ancak dayanım gelişimi yavaştır. (Hidratasyon ısısı sınırı ayrıca şart koşulursa, ASTM C150'de faz sınırlarının yerini bu test alır.)"
+            feedback: "Bulguyla en tutarlı açıklama bu. Düşük LSF ve yüksek silis modülü Belit zengin klinker verir; C₃S ve C₃A'nın hidratasyon ısısı yüksektir. Ancak dayanım gelişimi yavaştır. (Hidratasyon ısısı sınırı ayrıca şart koşulursa, ASTM C150'de faz sınırlarının yerini bu test alır.) Ayrıca etkili olur: çimento inceliği, YFC/uçucu kül ikamesi ve dökümde soğutma önlemleri. Ayırmak için: ısı kalorimetrisi ve adyabatik sıcaklık artışı hesabı istenebilir."
           },
           {
             label: "B) Alit zengin klinker: LSF 98'e çıkarılıp Blaine artırılmalı (Tip III yaklaşımı).",
             correct: false,
-            feedback: "Yanlış! Yüksek C₃S ve ince öğütme erken ısı salımını artırır; bu Tip III (yüksek erken dayanım) yaklaşımıdır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Yüksek C₃S ve ince öğütme erken ısı salımını artırır; bu Tip III (yüksek erken dayanım) yaklaşımıdır."
           },
           {
             label: "C) Alçıtaşı oranını iki katına çıkarmak.",
             correct: false,
-            feedback: "Yanlış! Aşırı sülfat hidratasyon ısısını düşürmez, aksine gecikmiş etrenjit ve genleşme riski yaratır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Aşırı sülfat hidratasyon ısısını düşürmez, aksine etrenjit kaynaklı genleşme riski yaratır."
           }
         ]
       },
@@ -604,17 +617,17 @@ export const I18N = {
           {
             label: "A) Yalancı priz: aşırı sıcak değirmende alçıtaşı hemihidrata dehidrate olmuş; değirmen çıkış sıcaklığı su püskürtme ve havalandırmayla düşürülmeli.",
             correct: true,
-            feedback: "Doğru! Hemihidrat sulu ortamda hızla dihidrata dönüşüp kristalleşerek geçici katılaşma yapar (yalancı priz). Isı salımının belirgin olmaması ve yeniden karıştırmayla akışkanlaşma tipik işarettir."
+            feedback: "Bulguyla en tutarlı açıklama bu. Hemihidrat sulu ortamda hızla dihidrata dönüşüp kristalleşerek geçici katılaşma yapar (yalancı priz). Isı salımının belirgin olmaması ve yeniden karıştırmayla akışkanlaşma tipik işarettir. Ayrıca katkı verebilir: alkali sülfat eksikliği ve katkı uyumsuzluğu gibi çözünür sülfat dengesi ile karışım sıcaklığı. Ayırmak için: çimentoda TGA/XRD ile alçı/hemihidrat/anhidrit oranı ve karışım penetrasyon testi istenebilir."
           },
           {
             label: "B) Ani priz: C₃A miktarı artırılmalı.",
             correct: false,
-            feedback: "Yanlış! Ani prizde belirgin ısı salımı ve yeniden akışkanlaşma olmaması beklenir; C₃A artırmak sorunu ağırlaştırır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Ani prizde belirgin ısı salımı ve yeniden akışkanlaşma olmaması beklenir; C₃A artırmak sorunu ağırlaştırır."
           },
           {
             label: "C) Alçıtaşı tamamen çıkarılmalı.",
             correct: false,
-            feedback: "Yanlış! Alçıtaşı olmadan C₃A kontrolsüz hidrate olur ve ani priz oluşur."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Alçıtaşı olmadan C₃A kontrolsüz hidrate olur ve ani priz oluşur."
           }
         ]
       },
@@ -624,22 +637,22 @@ export const I18N = {
         presetKey: "reducing_kiln",
         title: "Vaka 08 · Koyu Renkli Klinker ve Düşük Erken Dayanım",
         telemetry: "Fırın çıkışı CO: %0.8 · Klinker rengi: koyu kahve-yeşil · 2 günlük dayanım düşük · f-CaO yükselmiş",
-        prompt: "Fırın çıkışında yüksek CO ölçülüyor, klinker normalden koyu renkte ve serbest kireç yükseldi. Mikroskopta Alit bozunmuş görünüyor. Kök neden nedir?",
+        prompt: "Fırın çıkışında yüksek CO ölçülüyor, klinker normalden koyu renkte ve serbest kireç yükseldi. Mikroskopta Alit bozunmuş görünüyor. Bulguyla en tutarlı açıklama nedir?",
         options: [
           {
             label: "A) İndirgen fırın atmosferi: Fe³⁺ → Fe²⁺ indirgenmesi Aliti C₂S + serbest kireçe bozundurur; fazla hava (O₂) ve brülör/yakıt dengesi düzeltilmeli.",
             correct: true,
-            feedback: "Doğru! İndirgen koşullar Alit bozunmasını ve renk değişimini tetikler; serbest kirecin artması ve dayanım kaybı bunun sonucudur. Çözüm yanma havası ve yakıt/farin besleme dengesidir."
+            feedback: "Bulguyla en tutarlı açıklama bu. İndirgen koşullar Alit bozunmasını ve renk değişimini tetikler; serbest kirecin artması ve dayanım kaybı bunun sonucudur. Çözüm yanma havası ve yakıt/farin besleme dengesidir. Ayrıca katkı verebilir: kısa süreli yakıt/hava dengesizlikleri, alkali-sülfat döngüsü ve soğutucu performansı. Ayırmak için: fırın çıkışı CO/O₂ trendi, klinker Fe²⁺/Fe³⁺ tayini ve mikroskopi istenebilir."
           },
           {
             label: "B) Soğutucu fan debisi düşürülmeli.",
             correct: false,
-            feedback: "Yanlış! Yavaş soğuma Alit bozunmasını artırır; sorun pişme bölgesindeki atmosfer kaynaklıdır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Yavaş soğuma Alit bozunmasını artırır; sorun pişme bölgesindeki atmosfer kaynaklıdır."
           },
           {
             label: "C) LSF'yi düşürmek yeterlidir.",
             correct: false,
-            feedback: "Yanlış! Kimyasal modüller değişmeden, indirgen atmosfer tek başına Alit bozunması yapar; LSF'yi düşürmek temel nedeni gidermez."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Kimyasal modüller değişmeden, indirgen atmosfer tek başına Alit bozunması yapar; LSF'yi düşürmek temel nedeni gidermez."
           }
         ]
       },
@@ -654,17 +667,17 @@ export const I18N = {
           {
             label: "A) Sıvı fazı düşürmek için Al₂O₃ + Fe₂O₃ (SM'yi yükseltmek) ve MgO/alkali girdilerini azaltmak.",
             correct: true,
-            feedback: "Doğru! Sıvı faz yaklaşık 3.00·Al₂O₃ + 2.25·Fe₂O₃ + MgO + alkali ile artar. Aşırı sıvı faz fırın içinde yapışkan malzeme ve halka oluşumuna yol açar; hedef aralık yaklaşık %23–27'dir."
+            feedback: "Bulguyla en tutarlı açıklama bu. Sıvı faz yaklaşık 3.00·Al₂O₃ + 2.25·Fe₂O₃ + MgO + alkali ile artar. Aşırı sıvı faz fırın içinde yapışkan malzeme ve halka oluşumuna yol açar; hedef aralık yaklaşık %23–27'dir. Ayrıca katkı verebilir: alkali-klor-sülfat döngüsü, yakıt/kül kayması ve fırın kaplaması. Ayırmak için: sıcak farin (Cl, SO₃, K₂O) analizi ve halka numunesi mineralojisi istenebilir. Not: MgO'nun sıvı faza katkısı yaklaşık %2 ile sınırlı alınır."
           },
           {
             label: "B) Sıvı fazı artırmak için Fe₂O₃ eklemek.",
             correct: false,
-            feedback: "Yanlış! Zaten yüksek olan sıvı fazı artırmak halka riskini büyütür."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Zaten yüksek olan sıvı fazı artırmak halka riskini büyütür."
           },
           {
             label: "C) Yalnızca soğutucu hızını değiştirmek.",
             correct: false,
-            feedback: "Yanlış! Halka oluşumu sinterleme bölgesindeki sıvı faz miktarı ve viskozitesiyle ilgilidir; soğutucu bunun nedeni değildir."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Halka oluşumu sinterleme bölgesindeki sıvı faz miktarı ve viskozitesiyle ilgilidir; soğutucu bunun nedeni değildir."
           }
         ]
       },
@@ -679,43 +692,134 @@ export const I18N = {
           {
             label: "A) Bogue, fazları saf bileşikler (stokiyometrik) varsayar; gerçek Alit/Belit içine Mg, Al, Fe, Na gibi iyonlar girer. Fark beklenir ve yönü çalışmadan çalışmaya değişebilir.",
             correct: true,
-            feedback: "Doğru! Bogue bir hesaplamadır, ölçüm değildir; katı çözelti, serbest kireç ve çözünmeyen kalıntı düzeltmeleri hesabın belirsizliğini artırır. Literatürde sapmanın yönü çalışmadan çalışmaya değiştiği için tek yönlü düzeltme önerilmemelidir."
+            feedback: "Bulguyla en tutarlı açıklama bu. Bogue bir hesaplamadır, ölçüm değildir; katı çözelti, serbest kireç ve çözünmeyen kalıntı düzeltmeleri hesabın belirsizliğini artırır. Literatürde sapmanın yönü çalışmadan çalışmaya değiştiği için tek yönlü düzeltme önerilmemelidir. Ayrıca katkı verebilir: XRD kalibrasyonu, numune hazırlama ve tercihli yönlenme. Ayırmak için: sertifikalı referans klinker (ör. NIST SRM) ile Bogue ve Rietveld sonuçlarının birlikte raporlanması istenebilir."
           },
           {
             label: "B) XRD sonucu her zaman yanlıştır, yalnızca Bogue'ya güvenilmelidir.",
             correct: false,
-            feedback: "Yanlış! XRD faz miktarını doğrudan ölçer; ancak o da kalibrasyon ve numune hazırlama belirsizliği taşır. İkisi birlikte değerlendirilmelidir."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. XRD faz miktarını doğrudan ölçer; ancak o da kalibrasyon ve numune hazırlama belirsizliği taşır. İkisi birlikte değerlendirilmelidir."
           },
           {
             label: "C) Fark yalnızca laboratuvarın kalibrasyon hatasından kaynaklanır.",
             correct: false,
-            feedback: "Yanlış! Kalibrasyon hatası bir nedendir ama farkın tek kaynağı değildir; Bogue'nun varsayımları tek başına sapma yaratır."
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Kalibrasyon hatası bir nedendir ama farkın tek kaynağı değildir; Bogue'nun varsayımları tek başına sapma yaratır."
+          }
+        ]
+      },
+      {
+        id: "case11",
+        specimenIndex: 2,
+        presetKey: "steel_slag_expansion",
+        title: "Vaka 11 · Çelik Cürufu Katkılı Harçta Geç Dönem Genleşme & Tozlaşma",
+        telemetry: "BOF Cürufu %15 · f-CaO: %3.4 · MgO: %4.8 · Yavaş Soğuma · Otoklav/Le Chatelier: > 12 mm",
+        prompt: "Granüle yüksek fırın cürufu (YFC) yerine yavaş soğumuş BOF çelik cürufu öğütülerek çimentoya katıldı. Hem stok sahasında tozlaşma (dusting) hem de harç çubuklarında geç dönem çatlama gözlendi. Bulguyla en tutarlı açıklama nedir?",
+        options: [
+          {
+            label: "A) Yavaş soğuma 400–500 °C'de β→γ-C₂S dönüşümüyle (%10–12) tozlaşma yaratır; çözünmemiş f-CaO (+%98) ve periklaz f-MgO (yaklaşık +%117) hidratasyonu hacim genleşmesi doğurur.",
+            correct: true,
+            feedback: "Bulguyla en tutarlı açıklama bu. YFC'nin aksine kristalli olan BOF çelik cürufu serbest kireç (+%98 hacim) ve serbest MgO (yaklaşık +%117 hacim) içerir; doğrudan yüksek oranda katılmadan önce yaşlandırma/karbonatlaşma veya farinde kontrollü kullanım gerekir. (Not: çelik cürufu EN 197-1'de çimento ana bileşeni değildir.) Hangisinin ağır bastığı cürufun bileşimine ve yaşlandırma süresine bağlıdır. Ayırmak için: f-CaO/f-MgO analizi, otoklav testi ve XRD ile γ-C₂S taraması istenebilir."
+          },
+          {
+            label: "B) Çelik cürufu %95 amorf cam içerdiği için aşırı hızlı etrenjit oluşturmuştur.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. %90+ amorf camlı olan malzeme suyla ani soğutulan YFC'dir (GGBFS); çelik cürufu yavaş soğuduğu için yoğun kristallidir."
+          },
+          {
+            label: "C) Blaine inceliği düşük kaldığı için genleşme olmuştur; 5000 cm²/g'a öğütülmelidir.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Daha ince öğütme f-CaO/MgO hidratasyonunu hızlandırabilir ama toplam hacim genleşmesi riskini ortadan kaldırmaz."
+          }
+        ]
+      },
+      {
+        id: "case12",
+        specimenIndex: 0,
+        presetKey: "fayalite_flux_clinker",
+        title: "Vaka 12 · Farinde Demir Cevheri Yerine Demir Silikat (Bakır Cürufu) Kullanımı",
+        telemetry: "Fayalit (Fe₂SiO₄) + Fe₃O₄ · Fe₂O₃: %56 · SiO₂: %31 · AM: 1.18 · 1440 °C f-CaO: %0.85",
+        prompt: "Doğal hematit demir cevheri yerine bakır izabe kaynaklı demir silikat (fayalit cürufu) dozajlandı. Fırında 1440 °C'de düşük f-CaO ile kararlı pişme elde edildi; ancak farin değirmeni aşınması ve eser elementler izleniyor. Bu malzemenin temel mekanizması nedir?",
+        options: [
+          {
+            label: "A) Düşük ergime sıcaklıklı fayalit ve amorf silikat camı sıvı faz oluşumunu hızlandırarak klinkerleşmeyi kolaylaştırır; Mohs ~7 sertliği nedeniyle değirmen aşınması ve eser Cu/Zn izlenmelidir.",
+            correct: true,
+            feedback: "Bulguyla en tutarlı açıklama bu. Bakır cürufundaki fayalit (Fe₂SiO₄) ve camsı matris akı (flux) etkisiyle pişirilebilirliği iyileştirir ve pişme sıcaklığını düşürebilir; ancak yüksek sertlik ile eser ağır metaller (priz ve erken dayanım etkisi dahil) giriş kontrolünde takip edilmelidir. Ayrıca katkı verebilir: farin inceliği, dozaj ve cürufun soğuma geçmişi (camsı/kristal). Ayırmak için: farin XRF/XRD, yakıt tüketimi ve eser element bilançosu istenebilir."
+          },
+          {
+            label: "B) Fayalit doğrudan C₃S'ye dönüşerek kalker ihtiyacını yarıya indirir.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Demir silikat düşük CaO içerir; temel görevi Fe₂O₃ ve kısmen SiO₂ sağlayarak C₄AF ve 1450 °C sıvı fazını dengelemektir."
+          },
+          {
+            label: "C) Demir silikat suyla tek başına yüksek dayanımlı alit üretir.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Fayalit ağırlıklı olarak farin düzelticisidir; tek başına alit oluşturmaz."
+          }
+        ]
+      },
+      {
+        id: "case13",
+        specimenIndex: 4,
+        presetKey: "calcined_clay_kaolinite",
+        title: "Vaka 13 · LC³ Kalsine Kil Seçiminde Kaolinit vs. İllit/Smektit Farkı",
+        telemetry: "Kalsinasyon: 750 °C · Kil A: %55 Kaolinit · Kil B: %15 Kaolinit + %60 İllit/Smektit · Klinker %50",
+        prompt: "İki farklı kil ocağı 750 °C'de kalsine edilerek LC³-50 (%50 klinker, %30 kalsine kil, %15 kalker, %5 alçı) harçları hazırlandı. Kil A 7 ve 28 günde çok daha yüksek dayanım verirken Kil B düşük aktivite ve yüksek su ihtiyacı gösterdi. Mineralojik sebep nedir?",
+        options: [
+          {
+            label: "A) 1:1 yapılı kaolinitin 600–800 °C dehidroksilasyonu yüksek düzensizlikte amorf metakaolin üretirken, 2:1 yapılı illit/smektit kristal düzenini büyük ölçüde koruduğu için düşük puzolanik reaktivite verir.",
+            correct: true,
+            feedback: "Bulguyla en tutarlı açıklama bu. Fernandez, Martirena & Scrivener (2011) çalışmasının gösterdiği gibi 1:1 kaolinitin OH gruplarının kaybı çok yüksek Al-Si reaktivitesi yaratır; smektit ise yüksek su ihtiyacı ve sınırlı aktivite verir. Ayrıca katkı verebilir: kalsinasyon sıcaklığı ve süresi, kil inceliği ve kuvars gibi inert fazlar. Ayırmak için: TGA ile kaolinit tayini, R³ testi ve XRD istenebilir."
+          },
+          {
+            label: "B) İllit ve smektit 750 °C'de tamamen kuvarsa dönüştüğü için inert kalmıştır.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. 2:1 killer 750 °C'de kuvarsa dönüşmez; tabakalı silikat iskeletleri kısmen korunduğu için çözünme hızları metakaoline göre çok düşüktür."
+          },
+          {
+            label: "C) Kaolinit 1450 °C'de ergitilmediği sürece puzolanik tepkime vermez.",
+            correct: false,
+            feedback: "Bu seçenek bulguyla uyuşmuyor. Metakaolin yaklaşık 950–1000 °C üzerinde spinel tipi faza, daha yüksek sıcaklıkta müllit ve kristobalite dönüşerek puzolanik aktivitesini kaybeder; kalsinasyon aralığı yaklaşık 650–800 °C'dir."
           }
         ]
       }
     ],
+    materials: {
+      title: "Hammadde & Mineral Katkı Kütüphanesi (16)",
+      subtitle: "Petrografi, SEM-BSE, kristal morfolojisi ve 3D parçacık morphing",
+      morphBtn: "Paneli Gizle & 3D İncele",
+      morphologyLabel: "Kristal & Tane Morfolojisi",
+      opticsLabel: "Optik Mikroskopi / SEM-BSE",
+      sizeLabel: "Tane Boyutu / Fiziksel",
+      roleLabel: "Çimento Proses & Kalite Rolü",
+      riskLabel: "Kritik Proses / Kalite Riski",
+      refsLabel: "İlgili Literatür & Standartlar",
+      activeBadge: "HAMMADDE • 3D"
+    },
     METHODOLOGY: {
       title: "Bilimsel Metodoloji, Referanslar & Lisans",
       disclaimer: "Bu kokpit; çimento prosesi, kalite kontrol ve akademik eğitim için geliştirilmiş yarı-ampirik bir görselleştirme ve simülasyon aracıdır. Dayanım, öğütme enerjisi ve genleşme değerleri tesis hammaddesi ve değirmen devresine bağlı olarak değişebilir; laboratuvar XRD/fiziksel testlerinin yerine değil, kök-neden yorumlama desteği olarak kullanılmalıdır.",
       equations: [
         "LSF (Lea-Parker): 100 · CaO / (2.8 · SiO₂ + 1.18 · Al₂O₃ + 0.65 · Fe₂O₃)",
         "Bogue Etkin CaO (ASTM C150 Annex A1 uyarlaması): CaO_eff = CaO_toplam − f-CaO − 0.700 · max(0, SO₃ − 1.292 · Na₂Oeq)",
-        "1450 °C Sıvı Faz: 3.00 · Al₂O₃ + 2.25 · Fe₂O₃ + MgO + Na₂Oeq (Optimum: %23–27)",
+        "1450 °C Sıvı Faz (Lea & Parker): 3.00 · Al₂O₃ + 2.25 · Fe₂O₃ + min(MgO, 2.0) + Na₂Oeq (Optimum: %23–27)",
         "Ono Mikroskopisi: Alit boyutu ısıtma hızına, çift kırılma pişme sıcaklığına, Belit kenarı ve C₃A formu soğutma hızına bağlıdır."
       ],
       references: [
-        "ASTM C150/C150M — Standard Specification for Portland Cement (güncel baskı): Annex A1 potansiyel faz (Bogue) hesabı, Tablo 1–2 kimyasal sınırlar",
-        "TS EN 197-1 (EN 197-1) — Çimento – Bölüm 1: Genel çimentoların bileşimi, özellikleri ve uygunluk kriterleri (Madde 5.2.1 klinker şartları, SR sınıfları)",
-        "TS EN 196-2 — Çimento deney yöntemleri – Bölüm 2: Çimentonun kimyasal analizi",
-        "ASTM C1356 (nokta sayımı ile mikroskobik faz tayini) ve ASTM C1365 (XRD ile faz tayini) — güncel baskılar",
-        "P.E. Stutzman, J.S. Heckert, D.B. Tebbe, S. Leigh (2014) — Uncertainty in Bogue-calculated phase composition of hydraulic cements, Cement and Concrete Research 61–62, 40–48",
-        "K. Scrivener, F. Martirena, S. Bishnoi, S. Maity (2018) — Calcined clay limestone cements (LC³), Cement and Concrete Research 114, 49–56",
-        "GCCA — Cement CO₂ and Energy Protocol (klinker CO₂ hesabı)",
-        "P.C. Hewlett, M. Liska (Ed.) (2019) — Lea's Chemistry of Cement and Concrete (5th Ed.), Elsevier",
-        "H.F.W. Taylor (1997) — Cement Chemistry (2nd Ed.), Thomas Telford",
-        "Ono mikroskopisi yönteminin özgün kaynakları: Y. Ono (1981), ICMA; D.H. Campbell (1999), PCA"
+        { text: "ASTM C1356-07(2020) — Standard Test Method for Quantitative Determination of Phases in Portland Cement Clinker by Microscopical Point-Count Procedure", url: "https://standards.iteh.ai/catalog/standards/astm/8f311e07-6184-4a21-9da9-1633e3539c12/astm-c1356-07-2020" },
+        { text: "EN 13263-1 — Silica fume for concrete: Definitions, requirements and conformity criteria", url: "https://standards.iteh.ai/catalog/standards/cen/503d9622-7c15-4d83-95c7-c6bbbdfc941a/en-13263-1-2005a1-2009" },
+        { text: "P.E. Stutzman, J.S. Heckert, D.B. Tebbe & S. Leigh (2014) — Uncertainty in Bogue-calculated phase composition of hydraulic cements, Cement and Concrete Research 61–62, 40–48", url: "https://www.nist.gov/publications/uncertainty-bogue-calculated-phase-composition-hydraulic-cements" },
+        { text: "P.E. Stutzman (2012) — Microscopy of Clinker and Hydraulic Cements, Reviews in Mineralogy & Geochemistry 74(1), 101–146 (doi:10.2138/rmg.2012.74.3)", url: "https://pubs.geoscienceworld.org/msa/rimg/article/74/1/101/140922/Microscopy-of-Clinker-and-Hydraulic-Cements" },
+        { text: "NIST SP 260-195 — Certification of Standard Reference Material Clinkers (SEM-BSE & XRD Reference)", url: "https://www.nist.gov/system/files/documents/2019/05/14/sp260-195.pdf" },
+        { text: "K. Scrivener, F. Martirena, S. Bishnoi & S. Maity (2018) — Calcined clay limestone cements (LC³), Cement and Concrete Research 114, 49–56 (doi:10.1016/j.cemconres.2017.08.017)", url: "https://infoscience.epfl.ch/entities/publication/c401bbef-6490-4e05-aa20-39ebce08b198" },
+        { text: "R. Fernandez, F. Martirena & K.L. Scrivener (2011) — The origin of the pozzolanic activity of calcined clay minerals, Cement and Concrete Research 41, 113–122 (doi:10.1016/j.cemconres.2010.09.013)", url: "https://infoscience.epfl.ch/entities/publication/6af66905-b4a9-4a29-9e0a-a9de0575e4f8" },
+        { text: "R. Snellings, G. Mertens & J. Elsen (2012) — Supplementary Cementitious Materials, Reviews in Mineralogy & Geochemistry 74(1), 211–278 (doi:10.2138/rmg.2012.74.6)", url: "https://pubs.geoscienceworld.org/msa/rimg/article/74/1/211/140929/Supplementary-Cementitious-Materials" },
+        { text: "P.C. Hewlett & M. Liska (Ed.) (2019) — Lea's Chemistry of Cement and Concrete (5th Ed.), Elsevier", url: "https://shop.elsevier.com/books/leas-chemistry-of-cement-and-concrete/hewlett/978-0-08-100773-0" },
+        { text: "H.F.W. Taylor (1997) — Cement Chemistry (2nd Ed.), Thomas Telford", url: "https://www.emerald.com/books/book/18837/Cement-chemistry" },
+        { text: "K. Scrivener, R. Snellings & B. Lothenbach (2016) — A Practical Guide to Microstructural Analysis of Cementitious Materials, CRC Press", url: "https://www.routledge.com/A-Practical-Guide-to-Microstructural-Analysis-of-Cementitious-Materials/Scrivener-Snellings-Lothenbach/p/book/9781138747234" },
+        { text: "D.H. Campbell (1999) — Microscopical Examination and Interpretation of Portland Cement and Clinker (PCA SP030)", url: "https://www.semanticscholar.org/paper/Microscopical-examination-and-interpretation-of-and-Campbell/4e588abbf3044f6d3e57d556561ed7f8bf96ba18" },
+        { text: "M. Böhm & K. Lipus (2015, VDZ) — Alite decomposition & clinker cooling petrography", url: "https://www.vdz-online.de/fileadmin/wissensportal/publikationen/chemie_und_mineralogie/Boehm_Lipus_2015.pdf" },
+        { text: "FHWA-HRT-04-150 — Petrographic Methods of Examining Hardened Concrete: A Petrographic Manual", url: "https://www.fhwa.dot.gov/publications/research/infrastructure/pavements/pccp/04150/04150.pdf" }
       ],
-      credit: "Orijinal 3D WebGL parçacık/morphing motoru: iamtechartist/human-cell-visualizer (MIT Lisansı). Çimento mineralojisi, Ono mikroskopisi ve proses motoru uyarlaması: akaslan/clinker-mineralogy-atlas."
+      credit: "Orijinal 3D WebGL parçacık/morphing motoru: iamtechartist/human-cell-visualizer (MIT Lisansı). Çimento mineralojisi, 16 hammadde kütüphanesi, Ono mikroskopisi ve proses motoru: akaslan/clinker-mineralogy-atlas."
     }
   },
 
@@ -741,9 +845,15 @@ export const I18N = {
       view3D: "3D Particles",
       viewOno: "2D Ono Microscope",
       explode: "Explode Phases",
+      materials: "Raw Materials & SCMs",
       simulator: "Process Simulator",
       academy: "Case Academy",
       methodology: "Methodology & Refs",
+      brightnessTip: "Brightness & glow",
+      brightnessLabel: "Brightness",
+      brightnessReset: "Reset",
+      soundOnTip: "Mute micro sounds",
+      soundOffTip: "Micro sound effects (off)",
       driftTip: "Ambient rotation",
       pauseTip: "Pause motion",
       resumeTip: "Resume motion",
@@ -1071,7 +1181,10 @@ export const I18N = {
         false_set_hot_mill: "Hot Mill / False Set",
         reducing_kiln: "Reducing Kiln Atmosphere",
         high_liquid_ring: "High Melt / Ring Risk",
-        lc3_green: "LC³ Low-Carbon"
+        lc3_green: "LC³ Low-Carbon",
+        steel_slag_expansion: "Steel Slag (f-CaO / MgO Risk)",
+        fayalite_flux_clinker: "Fayalite / Copper Slag Flux",
+        calcined_clay_kaolinite: "Kaolinitic Calcined Clay (LC³)"
       },
       chemSection: "Clinker Chemistry",
       processSection: "Kiln & Cooler Regime",
@@ -1109,9 +1222,11 @@ export const I18N = {
         "24 Hours (Early Hardening)",
         "28 Days (Mature Matrix)"
       ],
-      applyBtn: "Generate & Morph 3D Microstructure",
+      applyBtn: "Generate & Morph 3D",
+      hideBtn: "Hide Panel & Inspect 3D",
       kpiSection: "Live Mineralogy & Plant KPI Forecast",
-      kpiDisclaimer: "Semi-empirical educational model (Bogue + Lea-Parker + Ono principles)",
+      kpiDisclaimer: "Semi-empirical trend model (Bogue + Lea-Parker + Ono); real plant issues often involve multiple concurrent causes.",
+      kpiNote: "Values are semi-empirical model estimates (approximate bands), not measurements or guarantees.",
       kpis: {
         c3s: "Alite (C₃S)",
         c2s: "Belite (C₂S)",
@@ -1127,32 +1242,34 @@ export const I18N = {
         co2: "CO₂ Intensity"
       },
       settingLabels: {
-        normal: "Normal (145 min)",
+        normal: "Normal (~120–180 min)",
         flash_set_risk: "Flash Set Risk!",
         false_set_risk: "False Set Risk!",
         retarded: "Retarded Set"
       },
       alerts: {
-        OPTIMAL_CLINKER: "Chemistry, melt phase & quench balanced — reference clinker quality.",
-        HIGH_FREE_CAO: "High Free CaO ({fcao}%)! Le Chatelier {lch} mm exceeds margin; check burn or raw meal fineness.",
-        MODERATE_FREE_CAO: "Elevated Free CaO ({fcao}%) — monitor burner heat input or calcite coarseness.",
-        LOW_LIQUID: "Low 1450 °C melt ({liq}%) — hard burning and unstable kiln coating risk.",
-        HIGH_LIQUID: "Excess 1450 °C melt ({liq}%) — kiln ring, snowman and refractory attack risk.",
-        COARSE_ALITE: "Coarse Alite ({size} µm) — mill energy climbing toward {kwh} kWh/t.",
-        SLOW_COOLING: "Slow cooling — C₃S resorption & prismatic C₃A ({c3a}%) elevate slump-loss risk.",
-        REDUCING_ATMOSPHERE: "Reducing CO kiln atmosphere ({co}%) — Fe³⁺ → Fe²⁺ decomposes Alite and lowers strength.",
-        FLASH_SET: "Undersulfated or prismatic C₃A — severe flash-set hazard at concrete batching!",
-        FALSE_SET: "Overheated finish mill (>115 °C) — dehydrated hemihydrate triggers false set!",
-        COARSE_RAW_MEAL: "High >90/200 µm raw meal residue — Belite & Free CaO nests forming."
+        OPTIMAL_CLINKER: "Chemistry, melt phase & quench appear balanced — near reference clinker window.",
+        HIGH_FREE_CAO: "Free CaO looks high (about {fcao}%). The model suggests Le Chatelier expansion may approach or exceed the limit (roughly {lch} mm). Check burn, raw meal fineness and mix homogeneity together.",
+        MODERATE_FREE_CAO: "Free CaO is moderately elevated (about {fcao}%) — monitor burner heat input, calcite coarseness & raw-mix stability.",
+        LOW_LIQUID: "Low 1450 °C melt (~{liq}%) — harder burning and unstable kiln coating tendency.",
+        HIGH_LIQUID: "Elevated 1450 °C melt (~{liq}%) — higher risk of kiln rings, snowman formation & refractory wear.",
+        COARSE_ALITE: "Coarse Alite tendency (~{size} µm) — higher mill energy (~{kwh} kWh/t) likely; verify alongside mill circuit & porosity.",
+        SLOW_COOLING: "Slow-cooling signature — C₃S resorption & prismatic C₃A ({c3a}%) may raise slump-loss risk.",
+        REDUCING_ATMOSPHERE: "Reducing CO atmosphere (~{co}%) — Fe³⁺ → Fe²⁺ reduction can decompose Alite and hurt strength; check combustion air.",
+        FLASH_SET: "Low soluble sulfate or prismatic C₃A — elevated flash-set probability; evaluate sulfate form, alkalis & admixtures together.",
+        FALSE_SET: "High finish mill temperature (>115 °C) — dehydrated gypsum raises false-set probability; verify mill temp & sulfate phases.",
+        COARSE_RAW_MEAL: "High >90/200 µm raw meal residue — Belite & Free CaO clustering tendency; inspect classifier & mix grindability.",
+        MODERATE_MGO: "MgO {mgo}%: above roughly 2% it does not enter the clinker liquid and crystallises as periclase; watch for late expansion (autoclave). EN 197-1 clinker limit is 5.0%.",
+        HIGH_MGO: "MgO {mgo}% exceeds the EN 197-1 clinker limit (5.0%)! Late periclase hydration causes autoclave expansion (ASTM C150 limit 6.0%; autoclave ≤ 0.80%)."
       }
     },
     academy: {
       title: "Case Academy",
-      subtitle: "Inspect live shift telemetry in 3D & 2D Ono Microscope and diagnose the root cause",
+      subtitle: "Inspect shift telemetry in 3D & 2D Ono Microscope and evaluate the dominant likely cause",
       scoreLabel: "Solved Cases",
       telemetryTitle: "Lab & Process Telemetry",
       inspectHint: "Use the top bar to toggle 2D Ono Microscope or Explode Phases while inspecting crystal habits.",
-      correctBadge: "Correct Root Cause!",
+      correctBadge: "Best-Fit Explanation Selected",
       wrongBadge: "Re-evaluate",
       nextCase: "Next Case →"
     },
@@ -1163,22 +1280,22 @@ export const I18N = {
         presetKey: "overburned_slow_cool",
         title: "Case 01 · Early Strength Drop & Mill Energy Spike",
         telemetry: "LSF: 95.5 · f-CaO: 0.5% · Blaine: 3500 cm²/g · 2d Strength: -4.1 MPa · Mill: +9 kWh/t",
-        prompt: "Despite ultra-low free lime (0.5%), 2-day strength dropped 4 MPa and finish mill power jumped to 41 kWh/t. 2D Ono reveals giant 58 µm Alite with corroded rims. What is the root cause and fix?",
+        prompt: "Despite ultra-low free lime (0.5%), 2-day strength dropped 4 MPa and finish mill power jumped to 41 kWh/t. 2D Ono reveals giant 58 µm Alite with corroded rims. What is the dominant likely cause and priority action?",
         options: [
           {
             label: "A) Overburning + slow cooling: shorten the flame / trim fuel and increase the 1st cooler compartment cooling air.",
             correct: true,
-            feedback: "Spot on! Ultra-low f-CaO often fools operators into thinking burning is 'great', while 1505 °C grows hard-to-grind 58 µm Alite and slow cooling resorbs Alite rims, hurting 2-day strength."
+            feedback: "This is the best fit for the findings. Ultra-low f-CaO often misleads operators into thinking burning is 'great', while 1505 °C tends to grow coarse 58 µm Alite and slow cooling resorbs Alite rims, hurting 2-day strength. (Always verify in the plant alongside cement PSD/Blaine and XRD.) Other contributors: low porosity, clinker alkali-sulfate balance and the mill circuit. To separate them: Alite size by microscopy/XRD, mill PSD and Blaine comparison."
           },
           {
             label: "B) Raw meal is under-limed: push LSF from 96 to 102 and raise burning temperature further.",
             correct: false,
-            feedback: "Incorrect! Raising LSF to 102 and heating harder worsens grinding energy and increases free lime."
+            feedback: "This option does not fit the findings. Raising LSF to 102 and heating harder worsens grinding energy and increases free lime."
           },
           {
             label: "C) Gypsum starvation: add 2% extra natural gypsum.",
             correct: false,
-            feedback: "Incorrect! The root cause is crystal size and collapsed porosity (11%) reducing grindability and Alite surface reactivity, not sulfate setting control."
+            feedback: "This option does not fit the findings. The main driver here is crystal size and low porosity (11%) reducing grindability and Alite surface reactivity, rather than sulfate setting control."
           }
         ]
       },
@@ -1188,22 +1305,22 @@ export const I18N = {
         presetKey: "coarse_raw_meal",
         title: "Case 02 · Normal LSF Yet Le Chatelier > 11 mm!",
         telemetry: "LSF: 93.0 · f-CaO: 3.1% · >90 µm Residue: 18.5% · Le Chatelier: 11.4 mm (FAIL)",
-        prompt: "LSF is a mild 93.0, yet free lime hits 3.1% with tight Belite nests and free lime islands in microscopy. What action fixes this?",
+        prompt: "LSF is a mild 93.0, yet free lime hits 3.1% with tight Belite nests and free lime islands in microscopy. Which priority action addresses this pattern?",
         options: [
           {
             label: "A) Grind cement finer to 4500 cm²/g Blaine.",
             correct: false,
-            feedback: "Incorrect! Finer cement grinding does not eliminate clustered free lime expansion risk and only raises mill energy."
+            feedback: "This option does not fit the findings. Finer cement grinding does not eliminate clustered free lime expansion risk and only raises mill energy."
           },
           {
             label: "B) Tighten the raw mill classifier to cut coarse >90 µm quartz and >200 µm calcite.",
             correct: true,
-            feedback: "Correct! Coarse quartz yields Belite nests and coarse calcite yields free lime islands. Improving raw meal fineness protects fuel and reduces Le Chatelier expansion without overheating the kiln."
+            feedback: "This is the best fit for the findings. Coarse quartz tends to form Belite nests and coarse calcite tends to leave free lime islands. Improving raw meal fineness saves fuel and lowers expansion risk without overheating the kiln. (Also verify homogenizing silo drift and flame profile.) Other contributors: blend homogeneity, flame profile and short residence time. To separate them: raw meal 90/200 µm sieve residue, free lime and clinker microscopy."
           },
           {
             label: "C) Slow down cooler grates by 50%.",
             correct: false,
-            feedback: "Incorrect! Slower cooling promotes C₃S → C₂S + free lime decomposition, worsening the problem."
+            feedback: "This option does not fit the findings. Slower cooling promotes C₃S → C₂S + free lime decomposition, worsening the problem."
           }
         ]
       },
@@ -1213,22 +1330,22 @@ export const I18N = {
         presetKey: "high_alkali_flash",
         title: "Case 03 · Rapid Concrete Slump Loss in Transit",
         telemetry: "AM: 2.20 · Na₂Oeq: 1.25% · Clinker SO₃: 0.40% · Slow cooling · Vicat initial set: 25 min!",
-        prompt: "Concrete stiffens rapidly in transit mixers. High alkali / low SO₃ combined with slow cooling produced prismatic/orthorhombic C₃A blades. What failed in hydration?",
+        prompt: "Concrete stiffens rapidly in transit mixers. High alkali / low SO₃ combined with slow cooling produced prismatic/orthorhombic C₃A blades. What likely hydration imbalance stands out here?",
         options: [
           {
             label: "A) Fast-reacting prismatic C₃A outpaces sulfate dissolution; restore quench cooling and balance clinker SO₃/alkalis and soluble hemihydrate for ettringite shielding.",
             correct: true,
-            feedback: "Exactly! Low sulfatization + slow cooling forms reactive orthorhombic/prismatic C₃A that flashes without enough dissolved sulfate to form protective ettringite."
+            feedback: "This is the best fit for the findings. Low sulfatization + slow cooling favors reactive orthorhombic/prismatic C₃A, raising flash-set propensity when dissolved sulfate lags behind. (In practice, also check cement temperature, PCE/admixture compatibility, and pre-hydration.) Other contributors: high cement temperature, pre-hydration and admixture (PCE) incompatibility. To separate them: calorimetry, mini-slump, soluble sulfate and cement temperature."
           },
           {
             label: "B) Alite is too low; raise kiln temperature to 1520 °C.",
             correct: false,
-            feedback: "Incorrect! Flash set is driven by C₃A-sulfate kinetics, not low Alite."
+            feedback: "This option does not fit the findings. Flash set is driven by C₃A-sulfate kinetics, not low Alite."
           },
           {
             label: "C) Heat the finish mill to 145 °C to convert all gypsum into anhydrite.",
             correct: false,
-            feedback: "Incorrect! Over-dehydrated gypsum creates false-set risk and further upsets the solubility balance."
+            feedback: "This option does not fit the findings. Over-dehydrated gypsum creates false-set risk and further upsets the solubility balance."
           }
         ]
       },
@@ -1243,17 +1360,17 @@ export const I18N = {
           {
             label: "A) Reactive silica & alumina in calcined clay consume portlandite Ca(OH)₂ to form dense secondary C-(A)-S-H and carboaluminates, sealing capillaries.",
             correct: true,
-            feedback: "Spot on! LC³ clay-limestone synergy transforms weak Ca(OH)₂ plates into space-filling C-A-S-H and monocarboaluminate, segmenting capillary pores and sustaining 28-day strength despite the clinker savings."
+            feedback: "This is the best fit for the findings. LC³ clay-limestone synergy transforms weak Ca(OH)₂ plates into space-filling C-A-S-H and monocarboaluminate, segmenting capillary pores and sustaining 28-day strength despite the clinker savings. Also relevant: clay kaolinite content and fineness, sulfate balance and water demand. To separate them: kaolinite content (TGA/XRD), calorimetry and the R³ test."
           },
           {
             label: "B) Calcined clay converts directly into Alite in concrete.",
             correct: false,
-            feedback: "Incorrect! Pozzolans require Ca(OH)₂ released by clinker hydration to form secondary C-S-H."
+            feedback: "This option does not fit the findings. Pozzolans require Ca(OH)₂ released by clinker hydration to form secondary C-S-H."
           },
           {
             label: "C) Free lime is added intentionally to double the portlandite.",
             correct: false,
-            feedback: "Incorrect! Excess free lime causes destructive expansion and fails soundness tests."
+            feedback: "This option does not fit the findings. Excess free lime causes destructive expansion and fails soundness tests."
           }
         ]
       },
@@ -1263,22 +1380,22 @@ export const I18N = {
         presetKey: "en_cem1_sr3",
         title: "Case 05 · Expansion and Cracking of Foundation Concrete in Sulfate Soil",
         telemetry: "AM: 0.85 · C₃A (Bogue): ≤ 3% · Exposure: sulfate-bearing groundwater · Target class: CEM I-SR3",
-        prompt: "Foundation concrete in contact with sulfate-bearing groundwater shows expansion and cracking from delayed ettringite. Which clinker property do the EN 197-1 SR classes limit, and how do you achieve it in the kiln feed chemistry?",
+        prompt: "Foundation concrete in contact with sulfate-bearing groundwater shows expansion and cracking from ettringite/gypsum formation due to sulfate attack. Which clinker property do the EN 197-1 SR classes limit, and how do you achieve it in the kiln feed chemistry?",
         options: [
           {
             label: "A) Limit C₃A (≤ 3% for SR3): raise Fe₂O₃ and lower Al₂O₃ to reduce the alumina modulus (AM).",
             correct: true,
-            feedback: "Correct! EN 197-1 limits clinker C₃A to 0% / ≤ 3% / ≤ 5% for SR 0 / SR 3 / SR 5. Since Bogue C₃A = 2.65·Al₂O₃ − 1.69·Fe₂O₃, lowering AM reduces it."
+            feedback: "This is the best fit for the findings. EN 197-1 limits clinker C₃A to 0% / ≤ 3% / ≤ 5% for SR 0 / SR 3 / SR 5. Since Bogue C₃A = 2.65·Al₂O₃ − 1.69·Fe₂O₃, lowering AM reduces it. Other contributors: high w/c ratio, concrete permeability, SCM use and sulfate type/concentration. To separate them: actual sulfate type and concentration, and ettringite/gypsum identification by XRD/SEM."
           },
           {
             label: "B) Raise C₃S by pushing LSF toward 100.",
             correct: false,
-            feedback: "Incorrect! Sulfate attack targets C₃A and portlandite/monosulfate phases; more C₃S does not help and raises free lime risk."
+            feedback: "This option does not fit the findings. Sulfate attack targets C₃A and portlandite/monosulfate phases; more C₃S does not help and raises free lime risk."
           },
           {
             label: "C) Grind the cement finer to raise Blaine.",
             correct: false,
-            feedback: "Incorrect! Finer grinding may raise early strength but does not remove C₃A-driven sulfate expansion."
+            feedback: "This option does not fit the findings. Finer grinding may raise early strength but does not remove C₃A-driven sulfate expansion."
           }
         ]
       },
@@ -1293,17 +1410,17 @@ export const I18N = {
           {
             label: "A) Belite-rich clinker: C₃S ≤ 35%, C₂S ≥ 40%, C₃A ≤ 7%, achieved with a low LSF.",
             correct: true,
-            feedback: "Correct! Low LSF and high silica modulus give Belite-rich clinker; C₃S and C₃A release the most heat, at the cost of slower strength gain. (If a heat of hydration limit is specified, that test replaces the phase limits in ASTM C150.)"
+            feedback: "This is the best fit for the findings. Low LSF and high silica modulus give Belite-rich clinker; C₃S and C₃A release the most heat, at the cost of slower strength gain. (If a heat of hydration limit is specified, that test replaces the phase limits in ASTM C150.) Also relevant: cement fineness, GGBFS/fly ash replacement and cooling measures during placing. To separate them: heat of hydration measurement and adiabatic temperature rise."
           },
           {
             label: "B) Alite-rich clinker: raise LSF to 98 and increase Blaine (Type III approach).",
             correct: false,
-            feedback: "Incorrect! High C₃S and fine grinding increase early heat release; that is the Type III (high early strength) approach."
+            feedback: "This option does not fit the findings. High C₃S and fine grinding increase early heat release; that is the Type III (high early strength) approach."
           },
           {
             label: "C) Double the gypsum content.",
             correct: false,
-            feedback: "Incorrect! Excess sulfate does not reduce heat and risks delayed ettringite and expansion."
+            feedback: "This option does not fit the findings. Excess sulfate does not reduce heat and risks ettringite-related expansion."
           }
         ]
       },
@@ -1318,17 +1435,17 @@ export const I18N = {
           {
             label: "A) False set: gypsum dehydrated to hemihydrate in an overheated mill; reduce mill outlet temperature through water spray and ventilation.",
             correct: true,
-            feedback: "Correct! Hemihydrate rapidly rehydrates to dihydrate and crystallizes in the mix, causing temporary stiffening (false set). Little heat and recovery on remixing are the typical signs."
+            feedback: "This is the best fit for the findings. Hemihydrate rapidly rehydrates to dihydrate and crystallizes in the mix, causing temporary stiffening (false set). Little heat and recovery on remixing are the typical signs. Other contributors: soluble sulfate balance (alkali sulfate deficiency, admixture incompatibility) and mix temperature. To separate them: gypsum/hemihydrate/anhydrite ratio by TGA/XRD and a paste penetration test."
           },
           {
             label: "B) Flash set: increase C₃A content.",
             correct: false,
-            feedback: "Incorrect! Flash set shows strong heat evolution and does not recover with remixing; raising C₃A would make it worse."
+            feedback: "This option does not fit the findings. Flash set shows strong heat evolution and does not recover with remixing; raising C₃A would make it worse."
           },
           {
             label: "C) Remove gypsum entirely.",
             correct: false,
-            feedback: "Incorrect! Without gypsum, C₃A hydrates uncontrolled and causes flash set."
+            feedback: "This option does not fit the findings. Without gypsum, C₃A hydrates uncontrolled and causes flash set."
           }
         ]
       },
@@ -1338,22 +1455,22 @@ export const I18N = {
         presetKey: "reducing_kiln",
         title: "Case 08 · Dark Clinker and Low Early Strength",
         telemetry: "Kiln outlet CO: 0.8% · Clinker color: dark brown-green · Low 2d strength · Elevated f-CaO",
-        prompt: "High CO is measured at the kiln outlet, the clinker is darker than normal, and free lime rose. Microscopy shows decomposed Alite. What is the root cause?",
+        prompt: "High CO is measured at the kiln outlet, the clinker is darker than normal, and free lime rose. Microscopy shows decomposed Alite. Which explanation best fits the findings?",
         options: [
           {
             label: "A) Reducing kiln atmosphere: Fe³⁺ → Fe²⁺ reduction decomposes Alite into C₂S + free lime; correct excess air (O₂) and burner/fuel balance.",
             correct: true,
-            feedback: "Correct! Reducing conditions trigger Alite decomposition and color change; higher free lime and strength loss follow. The fix is combustion air and fuel/raw meal feed balance."
+            feedback: "This is the best fit for the findings. Reducing conditions trigger Alite decomposition and color change; higher free lime and strength loss follow. The fix is combustion air and fuel/raw meal feed balance. Other contributors: transient fuel/air imbalance, alkali-sulfate cycle and cooler performance. To separate them: kiln outlet CO/O₂ trend, clinker Fe²⁺/Fe³⁺ and microscopy."
           },
           {
             label: "B) Reduce the cooler fan flow.",
             correct: false,
-            feedback: "Incorrect! Slower cooling increases Alite decomposition; the problem originates from the burning zone atmosphere."
+            feedback: "This option does not fit the findings. Slower cooling increases Alite decomposition; the problem originates from the burning zone atmosphere."
           },
           {
             label: "C) Lowering LSF is enough.",
             correct: false,
-            feedback: "Incorrect! A reducing atmosphere decomposes Alite regardless of moduli; lowering LSF does not remove the root cause."
+            feedback: "This option does not fit the findings. A reducing atmosphere decomposes Alite regardless of moduli; lowering LSF does not remove the root cause."
           }
         ]
       },
@@ -1368,17 +1485,17 @@ export const I18N = {
           {
             label: "A) Lower the melt by reducing Al₂O₃ + Fe₂O₃ (raise SM) and cutting MgO/alkali inputs.",
             correct: true,
-            feedback: "Correct! Melt rises with roughly 3.00·Al₂O₃ + 2.25·Fe₂O₃ + MgO + alkalis. Excess melt makes material sticky and builds rings; the target range is about 23–27%."
+            feedback: "This is the best fit for the findings. Melt rises with roughly 3.00·Al₂O₃ + 2.25·Fe₂O₃ + MgO + alkalis. Excess melt makes material sticky and builds rings; the target range is about 23–27%. Other contributors: alkali-chloride-sulfate cycles, fuel/ash drift and kiln coating. To separate them: hot meal (Cl, SO₃, K₂O) analysis and ring sample mineralogy. Note: the MgO contribution to the liquid is capped at about 2%."
           },
           {
             label: "B) Add Fe₂O₃ to raise the melt further.",
             correct: false,
-            feedback: "Incorrect! Raising an already high melt increases ring risk."
+            feedback: "This option does not fit the findings. Raising an already high melt increases ring risk."
           },
           {
             label: "C) Only change the cooler speed.",
             correct: false,
-            feedback: "Incorrect! Ring formation relates to burning-zone melt quantity and viscosity, not the cooler."
+            feedback: "This option does not fit the findings. Ring formation relates to burning-zone melt quantity and viscosity, not the cooler."
           }
         ]
       },
@@ -1393,43 +1510,134 @@ export const I18N = {
           {
             label: "A) Bogue assumes pure stoichiometric phases; real Alite/Belite incorporate Mg, Al, Fe, Na. A gap is expected and its direction can vary between studies.",
             correct: true,
-            feedback: "Correct! Bogue is a calculation, not a measurement; solid solution, free lime and insoluble residue corrections add uncertainty. Because the reported direction of the bias varies between studies, no one-way correction should be assumed."
+            feedback: "This is the best fit for the findings. Bogue is a calculation, not a measurement; solid solution, free lime and insoluble residue corrections add uncertainty. Because the reported direction of the bias varies between studies, no one-way correction should be assumed. Other contributors: XRD calibration, sample preparation and preferred orientation. To separate them: certified reference clinker (e.g. NIST SRM) and reporting Bogue and Rietveld results together."
           },
           {
             label: "B) XRD is always wrong; only trust Bogue.",
             correct: false,
-            feedback: "Incorrect! XRD measures phase amounts directly, but it also carries calibration and sample-preparation uncertainty. Use both together."
+            feedback: "This option does not fit the findings. XRD measures phase amounts directly, but it also carries calibration and sample-preparation uncertainty. Use both together."
           },
           {
             label: "C) The gap only comes from laboratory calibration error.",
             correct: false,
-            feedback: "Incorrect! Calibration error is one cause, but Bogue's own assumptions create deviations by themselves."
+            feedback: "This option does not fit the findings. Calibration error is one cause, but Bogue's own assumptions create deviations by themselves."
+          }
+        ]
+      },
+      {
+        id: "case11",
+        specimenIndex: 2,
+        presetKey: "steel_slag_expansion",
+        title: "Case 11 · Delayed Expansion & Dusting With Steel Slag Addition",
+        telemetry: "BOF Slag 15% · f-CaO: 3.4% · MgO: 4.8% · Slow Cooling · Autoclave/Le Chatelier: > 12 mm",
+        prompt: "Slowly cooled BOF steel slag was ground as an SCM instead of GGBFS. Both stockpile dusting and delayed mortar bar cracking occurred. Which explanation best fits the findings?",
+        options: [
+          {
+            label: "A) Slow cooling drives β→γ-C₂S inversion (+10–12% vol dusting) at 400–500 °C, while unassimilated f-CaO (+98% vol) and periclase f-MgO (about +117% vol) cause severe delayed expansion.",
+            correct: true,
+            feedback: "This is the best fit for the findings. Unlike water-quenched amorphous GGBFS, crystalline BOF steel slag contains expansive free lime (+98% vol) and periclase (about +117% vol), requiring weathering/carbonation or controlled raw-meal use. (Note: steel slag is not a main constituent of EN 197-1 cement.) Which one dominates depends on slag composition and ageing time. To separate them: f-CaO/f-MgO analysis, autoclave test and an XRD screen for γ-C₂S."
+          },
+          {
+            label: "B) Steel slag is >95% amorphous glass and triggered rapid flash ettringite growth.",
+            correct: false,
+            feedback: "This option does not fit the findings. Water-granulated GGBFS is >90% glassy; slowly cooled steel slag is highly crystalline."
+          },
+          {
+            label: "C) Low Blaine fineness caused expansion; grinding to 5000 cm²/g eliminates it.",
+            correct: false,
+            feedback: "This option does not fit the findings. Finer grinding may accelerate f-CaO/MgO hydration but does not remove the underlying volume expansion hazard."
+          }
+        ]
+      },
+      {
+        id: "case12",
+        specimenIndex: 0,
+        presetKey: "fayalite_flux_clinker",
+        title: "Case 12 · Substituting Iron Ore With Iron Silicate (Copper Slag)",
+        telemetry: "Fayalite (Fe₂SiO₄) + Fe₃O₄ · Fe₂O₃: 56% · SiO₂: 31% · AM: 1.18 · 1440 °C f-CaO: 0.85%",
+        prompt: "Natural hematite iron ore was replaced with copper smelting iron silicate (fayalite slag) in raw meal. Stable clinkerization with 0.85% f-CaO was reached at 1440 °C, while mill wear and trace elements are monitored. What explains this behavior?",
+        options: [
+          {
+            label: "A) Low-melting fayalite and silicate glass accelerate sintering melt formation, easing burnability; its Mohs ~7 hardness and trace Cu/Zn require mill-wear and intake monitoring.",
+            correct: true,
+            feedback: "This is the best fit for the findings. Fayalite (Fe₂SiO₄) and vitreous matrix act as a flux that improves burnability and can lower burning temperature, while hardness and trace heavy metals (including effects on setting and early strength) must be tracked at intake. Other contributors: raw meal fineness, dosage and the cooling history of the slag (glassy/crystalline). To separate them: raw meal XRF/XRD, fuel consumption and a trace element balance."
+          },
+          {
+            label: "B) Fayalite converts directly into C₃S, cutting limestone demand in half.",
+            correct: false,
+            feedback: "This option does not fit the findings. Iron silicate is low in CaO; its role is supplying Fe₂O₃ and minor SiO₂ for C₄AF and the 1450 °C liquid phase."
+          },
+          {
+            label: "C) Iron silicate hydrates alone with water to form high-strength alite.",
+            correct: false,
+            feedback: "This option does not fit the findings. Fayalite slag functions primarily as a raw meal iron corrective, not an alite generator."
+          }
+        ]
+      },
+      {
+        id: "case13",
+        specimenIndex: 4,
+        presetKey: "calcined_clay_kaolinite",
+        title: "Case 13 · Kaolinite vs. Illite/Smectite Reactivity in LC³ Calcined Clay",
+        telemetry: "Calcination: 750 °C · Clay A: 55% Kaolinite · Clay B: 15% Kaolinite + 60% Illite/Smectite · Clinker 50%",
+        prompt: "Two clay deposits were calcined at 750 °C for LC³-50 (50% clinker, 30% calcined clay, 15% limestone, 5% gypsum). Clay A delivered far higher 7d/28d strength while Clay B showed weak activity and high water demand. Why?",
+        options: [
+          {
+            label: "A) Dehydroxylation of 1:1 kaolinite at 600–800 °C creates highly disordered amorphous metakaolin, whereas 2:1 illite/smectite retain much of their crystalline order and show low pozzolanic reactivity.",
+            correct: true,
+            feedback: "This is the best fit for the findings. As demonstrated by Fernandez, Martirena & Scrivener (2011), 1:1 kaolinite dehydroxylation yields superior Al-Si reactivity, whereas 2:1 smectite raises water demand with limited strength gain. Other contributors: calcination temperature and time, clay fineness and inert phases such as quartz. To separate them: kaolinite by TGA, the R³ test and XRD."
+          },
+          {
+            label: "B) Illite and smectite converted completely into inert quartz at 750 °C.",
+            correct: false,
+            feedback: "This option does not fit the findings. 2:1 clays do not turn into quartz at 750 °C; they retain a partially ordered layered silicate framework with slow dissolution."
+          },
+          {
+            label: "C) Kaolinite must be melted at 1450 °C to become pozzolanic.",
+            correct: false,
+            feedback: "This option does not fit the findings. Above about 950–1000 °C metakaolin converts to a spinel-type phase and, at higher temperature, to mullite and cristobalite, losing pozzolanic activity; the calcination window is roughly 650–800 °C."
           }
         ]
       }
     ],
+    materials: {
+      title: "Raw Materials & SCMs Library (16)",
+      subtitle: "Petrography, SEM-BSE, crystal morphology & 3D particle morphing",
+      morphBtn: "Hide Panel & Inspect 3D",
+      morphologyLabel: "Crystal & Grain Morphology",
+      opticsLabel: "Optical Microscopy / SEM-BSE",
+      sizeLabel: "Particle Size / Physical",
+      roleLabel: "Cement Process & Quality Role",
+      riskLabel: "Critical Process / Quality Risk",
+      refsLabel: "Literature & Standards",
+      activeBadge: "RAW MATERIAL • 3D"
+    },
     METHODOLOGY: {
       title: "Scientific Methodology, References & License",
       disclaimer: "This cockpit is a semi-empirical educational and process-visualization tool. Predicted strengths, grindability, and soundness reflect industry trends and vary with local raw mix mineralogy and mill circuits; it supports petrographic and root-cause reasoning alongside laboratory XRD and EN 196 physical testing.",
       equations: [
         "LSF (Lea-Parker): 100 · CaO / (2.8 · SiO₂ + 1.18 · Al₂O₃ + 0.65 · Fe₂O₃)",
         "Bogue Effective CaO (ASTM C150 Annex A1 adaptation): CaO_eff = CaO_total − f-CaO − 0.700 · max(0, SO₃ − 1.292 · Na₂Oeq)",
-        "1450 °C Liquid Phase: 3.00 · Al₂O₃ + 2.25 · Fe₂O₃ + MgO + Na₂Oeq (Target: 23–27%)",
+        "1450 °C Liquid Phase (Lea & Parker): 3.00 · Al₂O₃ + 2.25 · Fe₂O₃ + min(MgO, 2.0) + Na₂Oeq (Target: 23–27%)",
         "Ono Petrography: Alite size tracks heating rate, birefringence tracks peak temp, Belite rim & C₃A habit track cooling rate."
       ],
       references: [
-        "ASTM C150/C150M — Standard Specification for Portland Cement (current edition): Annex A1 potential phase (Bogue) calculation, Tables 1–2 chemical limits",
-        "EN 197-1 — Cement – Part 1: Composition, specifications and conformity criteria for common cements (Clause 5.2.1 clinker requirements, SR classes)",
-        "EN 196-2 — Methods of testing cement – Part 2: Chemical analysis of cement",
-        "ASTM C1356 (microscopical point-count phase determination) and ASTM C1365 (XRD phase determination) — current editions",
-        "P.E. Stutzman, J.S. Heckert, D.B. Tebbe, S. Leigh (2014) — Uncertainty in Bogue-calculated phase composition of hydraulic cements, Cement and Concrete Research 61–62, 40–48",
-        "K. Scrivener, F. Martirena, S. Bishnoi, S. Maity (2018) — Calcined clay limestone cements (LC³), Cement and Concrete Research 114, 49–56",
-        "GCCA — Cement CO₂ and Energy Protocol (clinker CO₂ calculation)",
-        "P.C. Hewlett, M. Liska (Eds.) (2019) — Lea's Chemistry of Cement and Concrete (5th Ed.), Elsevier",
-        "H.F.W. Taylor (1997) — Cement Chemistry (2nd Ed.), Thomas Telford",
-        "Original sources of the Ono microscopy method: Y. Ono (1981), ICMA; D.H. Campbell (1999), PCA"
+        { text: "ASTM C1356-07(2020) — Standard Test Method for Quantitative Determination of Phases in Portland Cement Clinker by Microscopical Point-Count Procedure", url: "https://standards.iteh.ai/catalog/standards/astm/8f311e07-6184-4a21-9da9-1633e3539c12/astm-c1356-07-2020" },
+        { text: "EN 13263-1 — Silica fume for concrete: Definitions, requirements and conformity criteria", url: "https://standards.iteh.ai/catalog/standards/cen/503d9622-7c15-4d83-95c7-c6bbbdfc941a/en-13263-1-2005a1-2009" },
+        { text: "P.E. Stutzman, J.S. Heckert, D.B. Tebbe & S. Leigh (2014) — Uncertainty in Bogue-calculated phase composition of hydraulic cements, Cement and Concrete Research 61–62, 40–48", url: "https://www.nist.gov/publications/uncertainty-bogue-calculated-phase-composition-hydraulic-cements" },
+        { text: "P.E. Stutzman (2012) — Microscopy of Clinker and Hydraulic Cements, Reviews in Mineralogy & Geochemistry 74(1), 101–146 (doi:10.2138/rmg.2012.74.3)", url: "https://pubs.geoscienceworld.org/msa/rimg/article/74/1/101/140922/Microscopy-of-Clinker-and-Hydraulic-Cements" },
+        { text: "NIST SP 260-195 — Certification of Standard Reference Material Clinkers (SEM-BSE & XRD Reference)", url: "https://www.nist.gov/system/files/documents/2019/05/14/sp260-195.pdf" },
+        { text: "K. Scrivener, F. Martirena, S. Bishnoi & S. Maity (2018) — Calcined clay limestone cements (LC³), Cement and Concrete Research 114, 49–56 (doi:10.1016/j.cemconres.2017.08.017)", url: "https://infoscience.epfl.ch/entities/publication/c401bbef-6490-4e05-aa20-39ebce08b198" },
+        { text: "R. Fernandez, F. Martirena & K.L. Scrivener (2011) — The origin of the pozzolanic activity of calcined clay minerals, Cement and Concrete Research 41, 113–122 (doi:10.1016/j.cemconres.2010.09.013)", url: "https://infoscience.epfl.ch/entities/publication/6af66905-b4a9-4a29-9e0a-a9de0575e4f8" },
+        { text: "R. Snellings, G. Mertens & J. Elsen (2012) — Supplementary Cementitious Materials, Reviews in Mineralogy & Geochemistry 74(1), 211–278 (doi:10.2138/rmg.2012.74.6)", url: "https://pubs.geoscienceworld.org/msa/rimg/article/74/1/211/140929/Supplementary-Cementitious-Materials" },
+        { text: "P.C. Hewlett & M. Liska (Eds.) (2019) — Lea's Chemistry of Cement and Concrete (5th Ed.), Elsevier", url: "https://shop.elsevier.com/books/leas-chemistry-of-cement-and-concrete/hewlett/978-0-08-100773-0" },
+        { text: "H.F.W. Taylor (1997) — Cement Chemistry (2nd Ed.), Thomas Telford", url: "https://www.emerald.com/books/book/18837/Cement-chemistry" },
+        { text: "K. Scrivener, R. Snellings & B. Lothenbach (2016) — A Practical Guide to Microstructural Analysis of Cementitious Materials, CRC Press", url: "https://www.routledge.com/A-Practical-Guide-to-Microstructural-Analysis-of-Cementitious-Materials/Scrivener-Snellings-Lothenbach/p/book/9781138747234" },
+        { text: "D.H. Campbell (1999) — Microscopical Examination and Interpretation of Portland Cement and Clinker (PCA SP030)", url: "https://www.semanticscholar.org/paper/Microscopical-examination-and-interpretation-of-and-Campbell/4e588abbf3044f6d3e57d556561ed7f8bf96ba18" },
+        { text: "M. Böhm & K. Lipus (2015, VDZ) — Alite decomposition & clinker cooling petrography", url: "https://www.vdz-online.de/fileadmin/wissensportal/publikationen/chemie_und_mineralogie/Boehm_Lipus_2015.pdf" },
+        { text: "FHWA-HRT-04-150 — Petrographic Methods of Examining Hardened Concrete: A Petrographic Manual", url: "https://www.fhwa.dot.gov/publications/research/infrastructure/pavements/pccp/04150/04150.pdf" }
       ],
-      credit: "Original 3D WebGL particle/morphing engine by iamtechartist/human-cell-visualizer (MIT License). Clinker mineralogy, Ono microscopy & cement process engine adapted in akaslan/clinker-mineralogy-atlas."
+      credit: "Original 3D WebGL particle/morphing engine by iamtechartist/human-cell-visualizer (MIT License). Clinker mineralogy, 16-material library, Ono microscopy & cement process engine: akaslan/clinker-mineralogy-atlas."
     }
   }
 };

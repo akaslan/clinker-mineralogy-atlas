@@ -1,5 +1,7 @@
 # Klinker & Çimento Mineraloji Atlası (`clinker-mineralogy-atlas`)
 
+**Canlı demo: https://akaslan.github.io/clinker-mineralogy-atlas/**
+
 **3D WebGL Parçacık Morfolojisi · 2D Ono Yansıtmalı Mikroskopi · Proses & Kalite Simülatörü · Vaka Akademisi**
 
 *An interactive 3D Clinker & Cement Mineralogy, Ono Optical Microscopy, Hydration Evolution & Process-Quality Cockpit built with Three.js and custom dual-pass GLSL shaders.*
@@ -26,7 +28,13 @@
    - Fırın (ısıtma hızı, sinter sıcaklığı, soğutma hızı, indirgeyici `CO`, farin elek kalıntısı) ve hidratasyon/mineral katkı (SCM) parametreleriyle anlık `Alit µm`, `1450 °C Sıvı Faz %`, `2/28 günlük dayanım (MPa)`, `Öğütme kWh/t`, `Le Chatelier mm`, `Priz Riski` ve `kg CO₂/t` tahmini; tek tuşla kendi özel klinkerinizi **3D olarak üretip morph etme**.
 
 5. **Vaka Akademisi (TR / EN)**
-   - Gerçek vardiya laboratuvar/proses verileriyle 10 interaktif kök-neden teşhis vakası (pişirme, soğutma, priz, sülfat dayanımı, hidratasyon ısısı, LC³ ve Bogue–XRD yorumu).
+   - Laboratuvar/proses verisi içeren 13 interaktif vaka (pişirme, soğutma, priz, sülfat dayanımı, hidratasyon ısısı, LC³, Bogue–XRD yorumu, çelik cürufu genleşmesi, bakır cürufu/fayalit akısı, kalsine kil seçimi). Vakalar tek bir "kesin kök neden" yerine bulguyla **en tutarlı açıklamayı** seçtirir; her vakada diğer olası katkılar ve hipotezi ayırmak için istenecek ölçümler belirtilir. Seçilen vakanın numunesi simülatör verisinden 3D olarak üretilir.
+
+6. **Hammadde & Mineral Katkı Kütüphanesi (16 malzeme)**
+   - Alçıtaşı, kalker, tras, YFC, uçucu kül, silis dumanı, demir cevheri, çelik cürufu, kil, marn, boksit, silis kumu ve diğerleri için 3D parçacık numunesi, kristal morfolojisi, SEM-BSE notları, proses riski ve ilgili literatür bağlantıları.
+
+7. **Ses ve Görünüm**
+   - İsteğe bağlı, varsayılan olarak kapalı ses: parçacıkların saçılıp toplanması sesle eşlik edilir (Web Audio ile üretilir, harici ses dosyası yoktur). Parlaklık ayarı ve simülatör panelini gizleyip 3D'yi inceleme modu.
 
 ---
 
@@ -45,6 +53,8 @@ Literatür:
 - Ono mikroskopisi yönteminin özgün kaynakları: **Y. Ono (1981)**, ICMA; **D.H. Campbell (1999)**, PCA.
 
 > Kaynak doğrulama durumu: formüller iki bağımsız yapay zekâ taramasıyla çapraz kontrol edildi; resmî standart metinleriyle son doğrulama yapılmalıdır.
+
+> *Sonuçların yorumu:* Simülatör çıktıları yarı-ampirik tahmindir ve yaklaşık bant olarak gösterilir. Gerçek proses sorunlarında birden fazla neden birlikte etkili olabilir; sonuçlar kesin hüküm değil, hipotez üretmek için kullanılmalıdır.
 
 > *Not / Disclaimer:* Bu uygulama proses, kalite ve eğitim amaçlı yarı-ampirik bir görselleştirme aracıdır; laboratuvar XRD ve fiziksel EN 196 deneylerinin yerine geçmez, kök-neden yorumlamasına destek olur.
 
