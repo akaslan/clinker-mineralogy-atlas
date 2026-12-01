@@ -20,10 +20,10 @@
 2. **2D Ono Reflekte Işık Mikroskopu Kesit Modu (`M`)**
    - Tek tuşla 3D hacimsel görünümden **HF Buharı / Nital dağlanmış kesit düzlemi**ne geçiş, canlı **Z-kesit derinliği kaydırıcısı**, `50 µm` ölçek çubuğu ve optik renk anahtarı.
 
-3. **Faz Ayrıştırma (`E` — Explode) & Tek-Faz İzolasyonu**
+3. **Faz Açılımı (`E`) & Tek-Faz İzolasyonu**
    - Klinker veya hidratasyon matrisini faz katmanlarına ayırma ve tek tıkla `C₃S`, `C₂S`, `C₃A`, `C₄AF`, `f-CaO` veya gözenek ağını izole etme.
 
-4. **Canlı Proses, Kimya & Kalite Simülatörü**
+4. **Mikroyapı Simülatörü (Klinker Kimyası → Mikroyapı & Kalite Tahmini)**
    - **Modüller (`LSF, SM, AM`) ⇄ XRF Oksitleri (`CaO, SiO₂, Al₂O₃, Fe₂O₃`)** çift yönlü senkronizasyon (`Free CaO` çift sayımı olmadan gerçekçi Bogue hesaplaması).
    - Fırın (ısıtma hızı, sinter sıcaklığı, soğutma hızı, indirgeyici `CO`, farin elek kalıntısı) ve hidratasyon/mineral katkı (SCM) parametreleriyle anlık `Alit µm`, `1450 °C Sıvı Faz %`, `2/28 günlük dayanım (MPa)`, `Öğütme kWh/t`, `Le Chatelier mm`, `Priz Riski` ve `kg CO₂/t` tahmini; tek tuşla kendi özel klinkerinizi **3D olarak üretip morph etme**.
 

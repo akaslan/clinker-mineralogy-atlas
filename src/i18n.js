@@ -16,8 +16,8 @@ export const I18N = {
     status: {
       live: "Simülasyon canlı",
       paused: "Hareket duraklatıldı",
-      anatomy: "Petrografik inceleme aktif",
-      ono: "2D Ono Kesit Mikroskobu",
+      anatomy: "Mikroyapı etiketleri aktif",
+      ono: "2D Ono Kesit Görünümü",
       morphing: "Faz dönüşümü sürüyor",
       activeMotion: "Kristal alan hareketi aktif",
       suspendedMotion: "Kristal hareketi duraklatıldı",
@@ -25,10 +25,10 @@ export const I18N = {
     },
     controls: {
       view3D: "3D Parçacık",
-      viewOno: "2D Ono Mikroskop",
-      explode: "Faz Ayrıştır",
+      viewOno: "2D Ono Kesit",
+      explode: "Faz Açılımı",
       materials: "Hammadde & Katkılar",
-      simulator: "Proses Simülatörü",
+      simulator: "Mikroyapı Simülatörü",
       academy: "Vaka Akademisi",
       methodology: "Metodoloji & Kaynaklar",
       brightnessTip: "Parlaklık & parıltı",
@@ -41,9 +41,9 @@ export const I18N = {
       resumeTip: "Hareketi sürdür",
       anatomyPauseTip: "İncelemede duraklatıldı",
       resetTip: "Kamerayı sıfırla",
-      anatomyTip: "Petrografik etiketler",
+      anatomyTip: "Mikroyapı etiketleri",
       anatomyCloseTip: "Etiketleri kapat",
-      infoExpand: "Detaylı petrografi bilgisini aç",
+      infoExpand: "Detaylı mikroyapı bilgisini aç",
       infoCollapse: "Bilgi panelini daralt",
       prevTip: "Önceki numune",
       nextTip: "Sonraki numune",
@@ -82,7 +82,7 @@ export const I18N = {
     },
     SPECIMENS: [
       {
-        tag: "Numune • 01 / Referans",
+        tag: "Model Numune • 01 / Referans",
         title: "İdeal Portland Klinkeri",
         subtitle: "CEM I 42.5 R · Optimize Fırın & Hızlı Soğutma",
         copy: "LSF 96, SM 2.45 ve AM 1.55 hedefleriyle 1450 °C'de tam pişirilip ızgara soğutucuda hızlı soğutulmuş referans klinker. 24 µm boyutunda keskin psödo-hekzagonal Alit (C₃S) kristalleri erken dayanımı taşırken, ince dağılımlı ara faz (C₃A + C₄AF) dengeli priz ve düşük değirmen enerjisi sağlar.",
@@ -93,7 +93,7 @@ export const I18N = {
         accentSoft: "rgba(56, 189, 248, 0.16)"
       },
       {
-        tag: "Numune • 02 / Proses Arızası",
+        tag: "Model Numune • 02 / Proses Sapması",
         title: "Aşırı Pişmiş & Yavaş Soğumuş",
         subtitle: "1505 °C Uzun Bölge · Zor Öğütülebilirlik & Çökme (Slump) Kaybı",
         copy: "Yüksek alev sıcaklığı ve yavaş ısıtmada Alit kristalleri birleşerek 55–65 µm dev boyutlara büyür. Soğutucu girişindeki yavaş soğuma ise C₃S kenarlarını kemirerek ikincil Belit + Serbest Kirece geri bozundurur ve iri prizmatik C₃A çıtaları oluşturur.",
@@ -104,7 +104,7 @@ export const I18N = {
         accentSoft: "rgba(251, 146, 60, 0.16)"
       },
       {
-        tag: "Numune • 03 / Hammadde & Pişme",
+        tag: "Model Numune • 03 / Hammadde & Pişme",
         title: "Homojen Olmayan Farin / Düşük Pişme",
         subtitle: "90 µm Elek Üstü Yüksek · Belit & Serbest Kireç Kümeleri",
         copy: "Farindeki iri kuvars (>45 µm) ve iri kalsit (>125 µm) taneleri sinterleme bölgesinde tamamen çözünemez. Yerinde üzüm salkımı gibi Belit yuvaları ve sıkı serbest kireç adacıkları kalır; serbest kireç yüksek çıkarken Le Chatelier genleşme testi bozulur.",
@@ -115,7 +115,7 @@ export const I18N = {
         accentSoft: "rgba(244, 63, 94, 0.16)"
       },
       {
-        tag: "Numune • 04 / Hidratasyon",
+        tag: "Model Numune • 04 / Hidratasyon",
         title: "Hidratasyon Evrimi",
         subtitle: "C-S-H Jeli · Etrenjit (AFt) · Portlandit Plakaları",
         copy: "Su eklendiği andan itibaren C₃A alçıtaşı/sülfat iyonlarıyla tepkimeye girerek koruyucu Etrenjit (AFt) iğneleri örer. Ardından Alit hızla hidrate olur; taneler arası boşluğu dolduran lifli C-S-H jeli ağı ve altıgen Portlandit Ca(OH)₂ plakaları dayanım iskeletini kurar.",
@@ -126,7 +126,7 @@ export const I18N = {
         accentSoft: "rgba(45, 212, 191, 0.16)"
       },
       {
-        tag: "Numune • 05 / Yeşil Çimento",
+        tag: "Model Numune • 05 / Düşük Karbonlu Çimento",
         title: "Düşük Karbonlu Puzolanik / LC³",
         subtitle: "%40 Mineral Katkılı (Kalsine Kil · Cüruf · Uçucu Kül) Matris",
         copy: "Klinker oranını %55–60 bandına düşüren kalsine kil (metakaolin), granüle yüksek fırın cürufu ve uçucu kül katkılı yeni nesil matris. Zayıf Portlandit Ca(OH)₂ plakaları puzolanik tepkimeyle tüketilerek ikincil C-(A)-S-H ve karboalüminatlara dönüşür.",
@@ -173,7 +173,7 @@ export const I18N = {
           region: 5, hint: [-4.1, -9.8, -3.5], side: "left", lane: 2,
           title: "İdeal Açık Porozite", badge: "%16–18 Öğütülebilir Gözenek",
           copy: "Kristaller arası dengeli mikro gözenek ağı, çimento değirmeninde klinker kırılganlığını koruyarak enerji tasarrufu sağlar.",
-          processLink: "Bond iş indeksi optimizasyonu (~32 kWh/t)"
+          processLink: "Değirmen özgül enerjisi (~32 kWh/t)"
         }
       ],
       [
@@ -204,8 +204,8 @@ export const I18N = {
         {
           region: 3, hint: [2.8, -8.8, 3.6], side: "right", lane: 2,
           title: "Yoğunlaşmış Ferrit", badge: "Düşük Gözenekli Sert Matris",
-          copy: "Aşırı akışkanlık ile gözenekleri doldurup soğuyarak klinkeri cam-kaya sertliğine yaklaştıran yoğun ara faz.",
-          processLink: "Değirmen kapasitesinde %12–18 verim düşüşü"
+          copy: "Aşırı akışkanlık ile gözenekleri doldurup soğuyarak klinkerin sertliğini artıran yoğun ara faz.",
+          processLink: "Değirmen veriminde düşüş"
         },
         {
           region: 5, hint: [-4.2, -9.2, -3.2], side: "left", lane: 2,
@@ -235,7 +235,7 @@ export const I18N = {
         },
         {
           region: 2, hint: [-5.5, -5.2, 3.8], side: "left", lane: 1,
-          title: "Dağınık Ham Ara Faz", badge: "Yetersiz Sıvı Faz Islatması",
+          title: "Dağınık Ara Faz", badge: "Yetersiz Sıvı Faz Islatması",
           copy: "Yüksek silis modülü (SM) ve düşük sıcaklık nedeniyle kristal sınırlarını tam ıslatamayan ara faz kanalları.",
           processLink: "Silis modülü (SM) veya demir cevheri dozajı gözden geçirilmeli"
         },
@@ -301,7 +301,7 @@ export const I18N = {
           region: 1, hint: [-6.0, 4.8, 2.8], side: "left", lane: 0,
           title: "İkincil C-(A)-S-H Jeli", badge: "Yoğun Alümina Zengin Ağ",
           copy: "Puzolanik silika ve alümina ile Portlanditin birleşmesinden doğan düşük Ca/Si oranlı ekstra yoğun bağlayıcı jel.",
-          processLink: "Klorür iyonu bağlama kapasitesini 3 kat artırır"
+          processLink: "Klorür iyonu bağlama kapasitesini artırır"
         },
         {
           region: 3, hint: [-7.5, -2.5, 3.2], side: "left", lane: 1,
@@ -356,15 +356,15 @@ export const I18N = {
       ]
     },
     simulator: {
-      title: "Proses, Kimya & Kalite Simülatörü",
-      subtitle: "Gerçek zamanlı Bogue + Ono + fabrika KPI öngörüsü",
+      title: "Klinker Kimyası → Mikroyapı & Kalite Tahmini",
+      subtitle: "Bogue + Ono mikroyapısı + yarı-ampirik kalite tahmini",
       basisLabel: "Hesap Tabanı",
       basisClinker: "Klinker",
       basisCement: "Çimento (ASTM)",
       basisHint: "Klinker: SO₃ alkalilere bağlı kabul edilir. Çimento: ASTM C150 Annex A1, SO₃ tamamen alçı taşı (−2,852·SO₃).",
       tabModuli: "Modüller (LSF · SM · AM)",
       tabOxides: "XRF Oksit %",
-      presetsLabel: "Hızlı Fabrika Reçeteleri",
+      presetsLabel: "Hazır Senaryolar",
       presets: {
         cem1_ideal: "CEM I Referans",
         overburned_slow_cool: "Aşırı Pişme + Yavaş Soğuma",
@@ -380,14 +380,14 @@ export const I18N = {
         false_set_hot_mill: "Sıcak Değirmen / Yalancı Priz",
         reducing_kiln: "İndirgen Fırın Atmosferi",
         high_liquid_ring: "Yüksek Sıvı Faz / Halka Riski",
-        lc3_green: "LC³ Yeşil Çimento",
+        lc3_green: "LC³ Düşük Karbonlu Çimento",
         steel_slag_expansion: "Çelik Cürufu (f-CaO / MgO Riski)",
         fayalite_flux_clinker: "Fayalit / Bakır Cürufu Akısı",
         calcined_clay_kaolinite: "Kaolinitik Kalsine Kil (LC³)"
       },
       chemSection: "Klinker Kimyası",
       processSection: "Fırın & Soğutucu Rejimi",
-      hydrationSection: "Hidratasyon & Yeşil Çimento",
+      hydrationSection: "Hidratasyon & Düşük Karbonlu Çimento",
       fields: {
         lsf: "LSF (Kireç Doygunluğu)",
         sm: "SM (Silis Modülü)",
@@ -400,9 +400,9 @@ export const I18N = {
         mgo: "MgO (%)",
         so3: "Klinker SO₃ (%)",
         na2oeq: "Eşdeğer Alkali Na₂Oeq (%)",
-        heatingRate: "Ön Isıtma / Sinter Hızı",
+        heatingRate: "Isıtma Hızı",
         burningTemp: "Sinter Bölgesi Sıcaklığı (°C)",
-        coolingRate: "Soğutucu Soğutma Hızı",
+        coolingRate: "Klinker Soğutma Hızı",
         reducingLevel: "İndirgeyici Atmosfer (CO)",
         rawMealCoarseness: "Farin 90/200 µm Elek Kalıntısı",
         hydrationStage: "Hidratasyon Süresi (0 → 28 Gün)",
@@ -438,7 +438,7 @@ export const I18N = {
         grind: "Öğütme Enerjisi",
         soundness: "Le Chatelier",
         setting: "Priz Durumu",
-        co2: "Karbon Ayak İzi"
+        co2: "Özgül CO₂ (tahmini)"
       },
       settingLabels: {
         normal: "Normal (~120–180 dk)",
@@ -467,7 +467,7 @@ export const I18N = {
       subtitle: "Vardiya verisini 3D & 2D Ono mikroskopunda incele, baskın olası kök nedeni değerlendir",
       scoreLabel: "Tamamlanan Vaka",
       telemetryTitle: "Laboratuvar & Proses Verisi",
-      inspectHint: "Sol ve üstteki araçlarla 2D Ono Mikroskobu veya Faz Ayrıştırmayı açıp kristalleri inceleyebilirsiniz.",
+      inspectHint: "Sol ve üstteki araçlarla 2D Ono Kesit Görünümünü veya Faz Açılımını açıp kristalleri inceleyebilirsiniz.",
       correctBadge: "En Tutarlı Açıklama Seçildi",
       wrongBadge: "Tekrar Değerlendir",
       nextCase: "Sonraki Vaka →"
@@ -851,8 +851,8 @@ export const I18N = {
     status: {
       live: "Simulation live",
       paused: "Motion paused",
-      anatomy: "Petrographic callouts active",
-      ono: "2D Ono Section Microscope",
+      anatomy: "Microstructure callouts active",
+      ono: "2D Ono Section View",
       morphing: "Phase morphing in progress",
       activeMotion: "Crystal field motion active",
       suspendedMotion: "Crystal motion suspended",
@@ -860,10 +860,10 @@ export const I18N = {
     },
     controls: {
       view3D: "3D Particles",
-      viewOno: "2D Ono Microscope",
-      explode: "Explode Phases",
+      viewOno: "2D Ono Section",
+      explode: "Expand Phases",
       materials: "Raw Materials & SCMs",
-      simulator: "Process Simulator",
+      simulator: "Microstructure Simulator",
       academy: "Case Academy",
       methodology: "Methodology & Refs",
       brightnessTip: "Brightness & glow",
@@ -876,9 +876,9 @@ export const I18N = {
       resumeTip: "Resume motion",
       anatomyPauseTip: "Paused by inspection",
       resetTip: "Reset camera view",
-      anatomyTip: "Petrographic callouts",
+      anatomyTip: "Microstructure callouts",
       anatomyCloseTip: "Close callouts",
-      infoExpand: "Expand petrographic details",
+      infoExpand: "Expand microstructure details",
       infoCollapse: "Collapse info panel",
       prevTip: "Previous specimen",
       nextTip: "Next specimen",
@@ -917,7 +917,7 @@ export const I18N = {
     },
     SPECIMENS: [
       {
-        tag: "Specimen • 01 / Reference",
+        tag: "Model Specimen • 01 / Reference",
         title: "Ideal Portland Clinker",
         subtitle: "CEM I 42.5 R · Optimized Kiln & Rapid Quench",
         copy: "Reference clinker burned at 1450 °C (LSF 96, SM 2.45, AM 1.55) and quenched rapidly on the grate cooler. Sharp 24 µm pseudo-hexagonal Alite (C₃S) drives early strength while finely divided C₃A/C₄AF interstitials ensure balanced setting and easy grinding.",
@@ -928,7 +928,7 @@ export const I18N = {
         accentSoft: "rgba(56, 189, 248, 0.16)"
       },
       {
-        tag: "Specimen • 02 / Kiln Fault",
+        tag: "Model Specimen • 02 / Process Deviation",
         title: "Overburned & Slow-Cooled",
         subtitle: "1505 °C Long Burning Zone · Hard Grinding & Slump Loss",
         copy: "Excessive flame temperature and slow preheating coalesce Alite into giant 55–65 µm crystals. Slow initial cooling resorbs Alite rims back into secondary Belite + Free CaO and crystallizes coarse prismatic C₃A laths.",
@@ -939,7 +939,7 @@ export const I18N = {
         accentSoft: "rgba(251, 146, 60, 0.16)"
       },
       {
-        tag: "Specimen • 03 / Raw Mix & Burn",
+        tag: "Model Specimen • 03 / Raw Mix & Burn",
         title: "Coarse Raw Meal / Underburned",
         subtitle: "High 90 µm Residue · Belite & Free CaO Nests",
         copy: "Coarse quartz (>45 µm) and coarse calcite (>125 µm) in the raw meal fail to assimilate in the burning zone, leaving grape-like Belite nests and tightly clustered Free CaO pockets that trigger severe Le Chatelier expansion.",
@@ -950,7 +950,7 @@ export const I18N = {
         accentSoft: "rgba(244, 63, 94, 0.16)"
       },
       {
-        tag: "Specimen • 04 / Hydration",
+        tag: "Model Specimen • 04 / Hydration",
         title: "Hydration Evolution",
         subtitle: "C-S-H Gel · Ettringite (AFt) · Portlandite Plates",
         copy: "Upon mixing with water, C₃A reacts with dissolved sulfate to weave protective Ettringite (AFt) needles. Alite rapidly hydrates into inner/outer fibrous C-S-H gel bridging particles while hexagonal Portlandite Ca(OH)₂ fills capillary pores.",
@@ -961,7 +961,7 @@ export const I18N = {
         accentSoft: "rgba(45, 212, 191, 0.16)"
       },
       {
-        tag: "Specimen • 05 / Low-Carbon",
+        tag: "Model Specimen • 05 / Low-Carbon",
         title: "Low-Carbon Pozzolanic / LC³",
         subtitle: "40% SCM (Calcined Clay · Slag · Fly Ash) Matrix",
         copy: "Next-generation blended cement reducing clinker content toward 55–60% using metakaolin clay, slag, and fly ash. Weak Portlandite plates are pozzolanically consumed into dense secondary C-(A)-S-H and carboaluminates.",
@@ -1008,7 +1008,7 @@ export const I18N = {
           region: 5, hint: [-4.1, -9.8, -3.5], side: "left", lane: 2,
           title: "Optimal Open Porosity", badge: "16–18% Grindable Voids",
           copy: "Balanced inter-crystalline micro-pores aid crack propagation in ball and vertical roller mills.",
-          processLink: "Low Bond work index (~32 kWh/t)"
+          processLink: "Mill specific energy (~32 kWh/t)"
         }
       ],
       [
@@ -1038,9 +1038,9 @@ export const I18N = {
         },
         {
           region: 3, hint: [2.8, -8.8, 3.6], side: "right", lane: 2,
-          title: "Densified Ferrite Matrix", badge: "Dense Glassy Bond",
+          title: "Densified Ferrite Matrix", badge: "Dense Hard Matrix",
           copy: "Fluid melt fills inter-granular pores during prolonged heating, creating tough, abrasion-resistant nodules.",
-          processLink: "Reduces finish mill throughput by 12–18%"
+          processLink: "Reduces finish mill throughput"
         },
         {
           region: 5, hint: [-4.2, -9.2, -3.2], side: "left", lane: 2,
@@ -1070,7 +1070,7 @@ export const I18N = {
         },
         {
           region: 2, hint: [-5.5, -5.2, 3.8], side: "left", lane: 1,
-          title: "Poorly Wetted Matrix", badge: "High SM / Low Melt Volume",
+          title: "Poorly Wetted Interstitial Phase", badge: "High SM / Low Melt Volume",
           copy: "High silica modulus and low burn temperature restrict liquid-phase transport across grain boundaries.",
           processLink: "Review raw mix SM target or iron ore corrective dosing"
         },
@@ -1136,7 +1136,7 @@ export const I18N = {
           region: 1, hint: [-6.0, 4.8, 2.8], side: "left", lane: 0,
           title: "Secondary C-(A)-S-H Gel", badge: "Dense Al-Enriched Matrix",
           copy: "Pozzolanic silica and alumina convert soluble calcium into low-Ca/Si, dense binding gel.",
-          processLink: "Triples chloride-ion binding capacity in marine structures"
+          processLink: "Increases chloride-ion binding capacity in marine structures"
         },
         {
           region: 3, hint: [-7.5, -2.5, 3.2], side: "left", lane: 1,
@@ -1191,15 +1191,15 @@ export const I18N = {
       ]
     },
     simulator: {
-      title: "Process, Chemistry & Quality Simulator",
-      subtitle: "Real-time Bogue + Ono + plant KPI prediction",
+      title: "Clinker Chemistry → Microstructure & Quality Prediction",
+      subtitle: "Bogue + Ono microstructure + semi-empirical quality estimates",
       basisLabel: "Calculation Basis",
       basisClinker: "Clinker",
       basisCement: "Cement (ASTM)",
       basisHint: "Clinker: SO₃ is treated as alkali-bound. Cement: ASTM C150 Annex A1, all SO₃ as gypsum (−2.852·SO₃).",
       tabModuli: "Moduli (LSF · SM · AM)",
       tabOxides: "XRF Oxides %",
-      presetsLabel: "Plant Recipes & Scenarios",
+      presetsLabel: "Preset Scenarios",
       presets: {
         cem1_ideal: "CEM I Ideal",
         overburned_slow_cool: "Overburned + Slow Cool",
@@ -1222,7 +1222,7 @@ export const I18N = {
       },
       chemSection: "Clinker Chemistry",
       processSection: "Kiln & Cooler Regime",
-      hydrationSection: "Hydration & Green Cement",
+      hydrationSection: "Hydration & Low-Carbon Cement",
       fields: {
         lsf: "LSF (Lime Saturation)",
         sm: "SM (Silica Modulus)",
@@ -1235,9 +1235,9 @@ export const I18N = {
         mgo: "MgO (%)",
         so3: "Clinker SO₃ (%)",
         na2oeq: "Alkali Eq. Na₂Oeq (%)",
-        heatingRate: "Preheating / Sinter Rate",
+        heatingRate: "Heating Rate",
         burningTemp: "Burning Zone Temp (°C)",
-        coolingRate: "Cooler Quench Rate",
+        coolingRate: "Clinker Cooling Rate",
         reducingLevel: "Reducing Kiln CO",
         rawMealCoarseness: "Raw Meal >90/200 µm",
         hydrationStage: "Hydration Age (0 → 28d)",
@@ -1258,7 +1258,7 @@ export const I18N = {
       ],
       applyBtn: "Generate & Morph 3D",
       hideBtn: "Hide Panel & Inspect 3D",
-      kpiSection: "Live Mineralogy & Plant KPI Forecast",
+      kpiSection: "Live Mineralogy & Quality Estimates",
       kpiDisclaimer: "Semi-empirical trend model (Bogue + Lea-Parker + Ono); real plant issues often involve multiple concurrent causes.",
       kpiNote: "Values are semi-empirical model estimates (approximate bands), not measurements or guarantees.",
       kpis: {
@@ -1273,7 +1273,7 @@ export const I18N = {
         grind: "Grind Energy",
         soundness: "Le Chatelier",
         setting: "Setting Behavior",
-        co2: "CO₂ Intensity"
+        co2: "Specific CO₂ (estimated)"
       },
       settingLabels: {
         normal: "Normal (~120–180 min)",
@@ -1302,7 +1302,7 @@ export const I18N = {
       subtitle: "Inspect shift telemetry in 3D & 2D Ono Microscope and evaluate the dominant likely cause",
       scoreLabel: "Solved Cases",
       telemetryTitle: "Lab & Process Telemetry",
-      inspectHint: "Use the top bar to toggle 2D Ono Microscope or Explode Phases while inspecting crystal habits.",
+      inspectHint: "Use the top bar to toggle 2D Ono Section or Expand Phases while inspecting crystal habits.",
       correctBadge: "Best-Fit Explanation Selected",
       wrongBadge: "Re-evaluate",
       nextCase: "Next Case →"
