@@ -86,7 +86,7 @@ export const I18N = {
         title: "İdeal Portland Klinkeri",
         subtitle: "CEM I 42.5 R · Optimize Fırın & Hızlı Soğutma",
         copy: "LSF 96, SM 2.45 ve AM 1.55 hedefleriyle 1450 °C'de tam pişirilip ızgara soğutucuda hızlı soğutulmuş referans klinker. 24 µm boyutunda keskin psödo-hekzagonal Alit (C₃S) kristalleri erken dayanımı taşırken, ince dağılımlı ara faz (C₃A + C₄AF) dengeli priz ve düşük değirmen enerjisi sağlar.",
-        morphology: "24 µm keskin kenarlı Alit (çift kırılma 0.008), ince lamelli izole β-Belit, mikro-kristalin C₃A/C₄AF matrisi, < %0.9 dağınık f-CaO",
+        morphology: "24 µm keskin kenarlı Alit, ince lamelli izole β-Belit, mikro-kristalin C₃A/C₄AF matrisi, < %0.9 dağınık f-CaO",
         process: "Yüksek ısıtma hızı (>30 °C/dk), dengeli sıvı faz (~%25.2), oksitleyici yanma (>%2 O₂), ızgaralı soğutucuda hızlı soğutma",
         quality: "2 gün 27–30 MPa, 28 gün >56 MPa, düşük öğütme enerjisi (~32 kWh/t), Le Chatelier < 1.5 mm",
         accent: "rgba(56, 189, 248, 0.96)",
@@ -142,7 +142,7 @@ export const I18N = {
         {
           region: 0, hint: [4.2, 6.4, 3.8], side: "right", lane: 0,
           title: "Alit (C₃S) Kristali", badge: "24 µm · Psödo-Hekzagonal",
-          copy: "Keskin yüzlü, yüksek çift kırılmalı (0.008) altıgen prizmatik Alit kristalleri hızlı ısıtma ve ideal pişme sıcaklığını gösterir.",
+          copy: "Keskin yüzlü altıgen prizmatik Alit kristalleri hızlı ısıtma ve ideal pişme sıcaklığını gösterir.",
           processLink: "Fırın kalsinasyonu & hızlı sinterleme bölgesi yükselişi"
         },
         {
@@ -229,7 +229,7 @@ export const I18N = {
         },
         {
           region: 0, hint: [2.5, 6.8, 4.2], side: "right", lane: 1,
-          title: "Zayıf Gelişmiş Alit", badge: "Düşük Sinterleme / Çift Kırılma",
+          title: "Zayıf Gelişmiş Alit", badge: "Düşük Sinterleme / Küçük Kristal",
           copy: "1395 °C yetersiz yanma sıcaklığında C₂S + f-CaO reaksiyonu tamamlanamadığı için Alit oranı düşük ve boyutları küçüktür.",
           processLink: "Kalsinatör / ana brülör yakıt beslemesi artırılmalı"
         },
@@ -732,9 +732,9 @@ export const I18N = {
         prompt: "Granüle yüksek fırın cürufu (YFC) yerine yavaş soğumuş BOF çelik cürufu öğütülerek çimentoya katıldı. Hem stok sahasında tozlaşma (dusting) hem de harç çubuklarında geç dönem çatlama gözlendi. Bulguyla en tutarlı açıklama nedir?",
         options: [
           {
-            label: "A) Yavaş soğuma 400–500 °C'de β→γ-C₂S dönüşümüyle (%10–12) tozlaşma yaratır; çözünmemiş f-CaO (+%98) ve periklaz f-MgO (yaklaşık +%117) hidratasyonu hacim genleşmesi doğurur.",
+            label: "A) Yavaş soğuma 400–500 °C'de β→γ-C₂S dönüşümüyle (yaklaşık %12 hacim artışı) tozlaşma yaratır; çözünmemiş f-CaO (+%98) ve periklaz f-MgO (kaynağa göre yaklaşık +%117–148) hidratasyonu hacim genleşmesi doğurur.",
             correct: true,
-            feedback: "Bulguyla en tutarlı açıklama bu. YFC'nin aksine kristalli olan BOF çelik cürufu serbest kireç (+%98 hacim) ve serbest MgO (yaklaşık +%117 hacim) içerir; doğrudan yüksek oranda katılmadan önce yaşlandırma/karbonatlaşma veya farinde kontrollü kullanım gerekir. (Not: çelik cürufu EN 197-1'de çimento ana bileşeni değildir.) Hangisinin ağır bastığı cürufun bileşimine ve yaşlandırma süresine bağlıdır. Ayırmak için: f-CaO/f-MgO analizi, otoklav testi ve XRD ile γ-C₂S taraması istenebilir."
+            feedback: "Bulguyla en tutarlı açıklama bu. YFC'nin aksine kristalli olan BOF çelik cürufu serbest kireç (+%98 hacim) ve serbest MgO (kaynağa göre yaklaşık +%117–148 hacim) içerir; doğrudan yüksek oranda katılmadan önce yaşlandırma/karbonatlaşma veya farinde kontrollü kullanım gerekir. (Not: çelik cürufu EN 197-1'de çimento ana bileşeni değildir.) Hangisinin ağır bastığı cürufun bileşimine ve yaşlandırma süresine bağlıdır. Ayırmak için: f-CaO/f-MgO analizi, otoklav testi ve XRD ile γ-C₂S taraması istenebilir."
           },
           {
             label: "B) Çelik cürufu %95 amorf cam içerdiği için aşırı hızlı etrenjit oluşturmuştur.",
@@ -921,7 +921,7 @@ export const I18N = {
         title: "Ideal Portland Clinker",
         subtitle: "CEM I 42.5 R · Optimized Kiln & Rapid Quench",
         copy: "Reference clinker burned at 1450 °C (LSF 96, SM 2.45, AM 1.55) and quenched rapidly on the grate cooler. Sharp 24 µm pseudo-hexagonal Alite (C₃S) drives early strength while finely divided C₃A/C₄AF interstitials ensure balanced setting and easy grinding.",
-        morphology: "24 µm euhedral Alite (birefringence 0.008), isolated striated β-Belite, micro-crystalline C₃A/C₄AF, < 0.9% dispersed f-CaO",
+        morphology: "24 µm euhedral Alite, isolated striated β-Belite, micro-crystalline C₃A/C₄AF, < 0.9% dispersed f-CaO",
         process: "Fast preheating (>30 °C/min), optimal liquid phase (~25.2%), oxidizing burn (>2% O₂), rapid grate quench",
         quality: "2d 27–30 MPa, 28d >56 MPa, low finish grinding (~32 kWh/t), Le Chatelier < 1.5 mm",
         accent: "rgba(56, 189, 248, 0.96)",
@@ -977,7 +977,7 @@ export const I18N = {
         {
           region: 0, hint: [4.2, 6.4, 3.8], side: "right", lane: 0,
           title: "Alite (C₃S) Crystal", badge: "24 µm · Pseudo-Hexagonal",
-          copy: "Sharp-edged hexagonal prismatic Alite crystals with clean birefringence (0.008) indicate rapid heating and optimal burning.",
+          copy: "Sharp-edged hexagonal prismatic Alite crystals indicate rapid heating and optimal burning.",
           processLink: "Efficient calciner & short intense burning zone"
         },
         {
@@ -1064,7 +1064,7 @@ export const I18N = {
         },
         {
           region: 0, hint: [2.5, 6.8, 4.2], side: "right", lane: 1,
-          title: "Underdeveloped Alite", badge: "Low Burn / Low Birefringence",
+          title: "Underdeveloped Alite", badge: "Low Burn / Small Crystals",
           copy: "At 1395 °C insufficient thermal energy prevents C₂S + f-CaO conversion, yielding sparse small Alite.",
           processLink: "Increase kiln/calciner thermal input & check coating"
         },
@@ -1567,9 +1567,9 @@ export const I18N = {
         prompt: "Slowly cooled BOF steel slag was ground as an SCM instead of GGBFS. Both stockpile dusting and delayed mortar bar cracking occurred. Which explanation best fits the findings?",
         options: [
           {
-            label: "A) Slow cooling drives β→γ-C₂S inversion (+10–12% vol dusting) at 400–500 °C, while unassimilated f-CaO (+98% vol) and periclase f-MgO (about +117% vol) cause severe delayed expansion.",
+            label: "A) Slow cooling drives β→γ-C₂S inversion (about +12% vol dusting) at 400–500 °C, while unassimilated f-CaO (+98% vol) and periclase f-MgO (+117–148% vol, depending on source) cause severe delayed expansion.",
             correct: true,
-            feedback: "This is the best fit for the findings. Unlike water-quenched amorphous GGBFS, crystalline BOF steel slag contains expansive free lime (+98% vol) and periclase (about +117% vol), requiring weathering/carbonation or controlled raw-meal use. (Note: steel slag is not a main constituent of EN 197-1 cement.) Which one dominates depends on slag composition and ageing time. To separate them: f-CaO/f-MgO analysis, autoclave test and an XRD screen for γ-C₂S."
+            feedback: "This is the best fit for the findings. Unlike water-quenched amorphous GGBFS, crystalline BOF steel slag contains expansive free lime (+98% vol) and periclase (+117–148% vol, depending on source), requiring weathering/carbonation or controlled raw-meal use. (Note: steel slag is not a main constituent of EN 197-1 cement.) Which one dominates depends on slag composition and ageing time. To separate them: f-CaO/f-MgO analysis, autoclave test and an XRD screen for γ-C₂S."
           },
           {
             label: "B) Steel slag is >95% amorphous glass and triggered rapid flash ettringite growth.",
