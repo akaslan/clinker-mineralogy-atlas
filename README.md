@@ -4,7 +4,7 @@
 
 **3D WebGL Parçacık Morfolojisi · 2D Ono Yansıtmalı Mikroskopi · Proses & Kalite Simülatörü · Vaka Akademisi**
 
-*An interactive 3D Clinker & Cement Mineralogy, Ono Optical Microscopy, Hydration Evolution & Process-Quality Cockpit built with Three.js and custom dual-pass GLSL shaders.*
+*An interactive 3D Clinker & Cement Mineralogy, Ono Optical Microscopy, Hydration Evolution & Microstructure-Quality Simulator built with Three.js and custom dual-pass GLSL shaders.*
 
 ---
 
@@ -81,4 +81,4 @@ node tests/verify-all.mjs
 
 Bu proje **MIT Lisansı** (`LICENSE`) altındadır.
 * Orijinal 3D WebGL parçacık ve morphing motoru: [iamtechartist/human-cell-visualizer](https://github.com/iamtechartist/human-cell-visualizer) (Copyright © 2026 Techartist).
-* Çimento mineralojisi, Ono mikroskopisi ve proses kokpiti uyarlaması: **akaslan/clinker-mineralogy-atlas**.
+* Çimento mineralojisi, Ono mikroskopisi ve mikroyapı simülatörü uyarlaması: **akaslan/clinker-mineralogy-atlas**.

@@ -8,9 +8,9 @@ export const I18N = {
   tr: {
     brand: {
       name: "Klinker & Çimento Mineraloji Atlası",
-      edition: "Proses · Kalite · Ono Mikroskopisi",
-      centerTag: "Mikro Yapı ⇄ Fırın ⇄ Performans Köprüsü",
-      loaderTitle: "Mineraloji Kokpiti Hazırlanıyor",
+      edition: "Mikroyapı · Faz · Ono Mikroskopisi",
+      centerTag: "Mikroyapı ⇄ Pişirme Koşulları ⇄ Çimento Performansı",
+      loaderTitle: "Mineraloji Atlası Hazırlanıyor",
       loaderSub: "108.000 kristal parçacığı ve faz ağı kuruluyor"
     },
     status: {
@@ -813,7 +813,7 @@ export const I18N = {
     },
     METHODOLOGY: {
       title: "Bilimsel Metodoloji, Referanslar & Lisans",
-      disclaimer: "Bu kokpit; çimento prosesi, kalite kontrol ve akademik eğitim için geliştirilmiş yarı-ampirik bir görselleştirme ve simülasyon aracıdır. Dayanım, öğütme enerjisi ve genleşme değerleri tesis hammaddesi ve değirmen devresine bağlı olarak değişebilir; laboratuvar XRD/fiziksel testlerinin yerine değil, kök-neden yorumlama desteği olarak kullanılmalıdır.",
+      disclaimer: "Bu atlas; çimento mineralojisi, kalite değerlendirmesi ve akademik eğitim için geliştirilmiş yarı-ampirik bir görselleştirme ve simülasyon aracıdır. Dayanım, öğütme enerjisi ve genleşme değerleri tesis hammaddesi ve değirmen devresine bağlı olarak değişebilir; laboratuvar XRD/fiziksel testlerinin yerine değil, olası neden yorumlama desteği olarak kullanılmalıdır.",
       equations: [
         "LSF (Lea-Parker): 100 · CaO / (2.8 · SiO₂ + 1.18 · Al₂O₃ + 0.65 · Fe₂O₃)",
         "Bogue Etkin CaO (ASTM C150 Annex A1 uyarlaması): CaO_eff = CaO_toplam − f-CaO − 0.700 · max(0, SO₃ − 1.292 · Na₂Oeq)",
@@ -843,9 +843,9 @@ export const I18N = {
   en: {
     brand: {
       name: "Clinker & Cement Mineralogy Atlas",
-      edition: "Process · Quality · Ono Microscopy",
-      centerTag: "Microstructure ⇄ Kiln ⇄ Performance Bridge",
-      loaderTitle: "Assembling Mineralogy Cockpit",
+      edition: "Microstructure · Phase · Ono Microscopy",
+      centerTag: "Microstructure ⇄ Burning Conditions ⇄ Cement Performance",
+      loaderTitle: "Preparing the Mineralogy Atlas",
       loaderSub: "Building 108,000-particle crystal & phase field"
     },
     status: {
@@ -1648,7 +1648,7 @@ export const I18N = {
     },
     METHODOLOGY: {
       title: "Scientific Methodology, References & License",
-      disclaimer: "This cockpit is a semi-empirical educational and process-visualization tool. Predicted strengths, grindability, and soundness reflect industry trends and vary with local raw mix mineralogy and mill circuits; it supports petrographic and root-cause reasoning alongside laboratory XRD and EN 196 physical testing.",
+      disclaimer: "This atlas is a semi-empirical educational and microstructure-visualization tool. Predicted strengths, grindability, and soundness reflect industry trends and vary with local raw mix mineralogy and mill circuits; it supports microstructure and possible-cause reasoning alongside laboratory XRD and EN 196 physical testing.",
       equations: [
         "LSF (Lea-Parker): 100 · CaO / (2.8 · SiO₂ + 1.18 · Al₂O₃ + 0.65 · Fe₂O₃)",
         "Bogue Effective CaO (ASTM C150 Annex A1 adaptation): CaO_eff = CaO_total − f-CaO − 0.700 · max(0, SO₃ − 1.292 · Na₂Oeq)",
