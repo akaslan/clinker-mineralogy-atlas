@@ -33,6 +33,7 @@ import {
   playCaseCorrect,
   playMicroClick
 } from "./audio.js";
+import { createImageExporter } from "./export-image.js";
 
 const isMobile = matchMedia("(max-width: 760px)").matches;
 const isTablet = !isMobile && matchMedia("(max-width: 1100px)").matches;
@@ -188,6 +189,13 @@ const lblBrightness = document.getElementById("lbl-brightness");
 const brightnessVal = document.getElementById("brightness-val");
 const brightnessRange = document.getElementById("brightness-range");
 const btnBrightnessReset = document.getElementById("btn-brightness-reset");
+const btnExport = document.getElementById("btn-export");
+const exportPopover = document.getElementById("export-popover");
+const exportSize = document.getElementById("export-size");
+const exportMode = document.getElementById("export-mode");
+const exportCaptionBox = document.getElementById("export-caption");
+const btnExportRun = document.getElementById("btn-export-run");
+const exportNote = document.getElementById("export-note");
 
 const anatomyOverlay = document.getElementById("anatomy-overlay");
 const anatomyConnectors = document.getElementById("anatomy-connectors");
@@ -507,25 +515,28 @@ function getRawMaterialShares(shapeData) {
   return counts.map(c => (c / total) * 100);
 }
 
-function renderPhaseControls() {
+function getActivePhaseList() {
   const t = I18N[currentLang];
-  let phases;
-  let shares;
   if (activeRawMaterial) {
     const ml = activeRawMaterial[currentLang];
-    phases = ml.phases.map((name, idx) => ({
-      id: idx,
-      code: name,
-      name,
-      color: activeRawMaterial.phaseColors[idx],
-      desc: `${ml.name} · ${ml.tag}`
-    }));
-    shares = getRawMaterialShares(activeShapeData);
-  } else {
-    const groupKey = activeStyleId === 4 ? "scm" : isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
-    phases = t.PHASE_GROUPS[groupKey];
-    shares = getPhaseShares(activeStyleId, activeEvalResult);
+    return {
+      phases: ml.phases.map((name, idx) => ({
+        id: idx,
+        code: name,
+        name,
+        color: activeRawMaterial.phaseColors[idx],
+        desc: `${ml.name} · ${ml.tag}`
+      })),
+      shares: getRawMaterialShares(activeShapeData)
+    };
   }
+  const groupKey = activeStyleId === 4 ? "scm" : isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
+  return { phases: t.PHASE_GROUPS[groupKey], shares: getPhaseShares(activeStyleId, activeEvalResult) };
+}
+
+function renderPhaseControls() {
+  const t = I18N[currentLang];
+  const { phases, shares } = getActivePhaseList();
 
   phaseBar.replaceChildren();
   phases.forEach((ph, idx) => {
@@ -1658,6 +1669,103 @@ document.addEventListener("pointerdown", event => {
   }
 });
 
+// ---- Image export (PNG, screen or print colours, optional caption band) ----
+const imageExporter = createImageExporter({
+  renderer,
+  finalComposer,
+  sharedUniforms,
+  isMobile,
+  getViewport: () => ({ w: innerWidth, h: innerHeight }),
+  renderFrame: () => {
+    camera.layers.set(BLOOM_LAYER);
+    bloomComposer.render();
+    camera.layers.enableAll();
+    finalComposer.render();
+  },
+  markDirty: () => { renderDirty = true; },
+  getViewKey: () => (microscopeTarget > 0.5 ? "ono" : "3d"),
+  getCaption: () => {
+    const t = I18N[currentLang];
+    const { phases } = getActivePhaseList();
+    const lines = [];
+    if (activeRawMaterial) {
+      const ml = activeRawMaterial[currentLang];
+      lines.push(`${ml.formula}`);
+      lines.push(`${ml.tag}`);
+    } else if (!isHydrationStyle(activeStyleId) && activeEvalResult) {
+      const ph = activeEvalResult.phases;
+      const mo = activeEvalResult.moduli;
+      lines.push(`Bogue (ASTM C150 A1): C₃S ${ph.c3s.toFixed(1)}% · C₂S ${ph.c2s.toFixed(1)}% · C₃A ${ph.c3a.toFixed(1)}% · C₄AF ${ph.c4af.toFixed(1)}%`);
+      if (mo) lines.push(`LSF ${mo.lsf.toFixed(1)} · SM ${mo.sm.toFixed(2)} · AM ${mo.am.toFixed(2)} · ${currentLang === "tr" ? "1450 °C sıvı faz" : "1450 °C liquid"} ≈ ${ph.liquid1450.toFixed(1)}%`);
+    }
+    return {
+      kicker: `${t.controls.exportKicker} · ${microscopeTarget > 0.5 ? t.controls.viewOno : t.controls.view3D}`,
+      title: infoTitle.textContent.trim(),
+      subtitle: infoSubtitle.textContent.trim(),
+      phases: phases.map(p => ({ name: p.name, color: p.color })),
+      lines,
+      disclaimer: t.controls.exportDisclaimer,
+      url: "akaslan.github.io/clinker-mineralogy-atlas"
+    };
+  }
+});
+
+function setExportOpen(open) {
+  exportPopover.classList.toggle("open", open);
+  exportPopover.setAttribute("aria-hidden", String(!open));
+  btnExport.classList.toggle("active", open);
+  btnExport.setAttribute("aria-pressed", String(open));
+  if (open) setBrightnessOpen(false);
+}
+btnExport.addEventListener("click", event => {
+  event.stopPropagation();
+  setExportOpen(!exportPopover.classList.contains("open"));
+});
+document.addEventListener("pointerdown", event => {
+  if (exportPopover.classList.contains("open") && !event.target.closest(".dock-pop-wrap")) {
+    setExportOpen(false);
+  }
+});
+
+btnExportRun.addEventListener("click", async () => {
+  const t = I18N[currentLang];
+  if (transitioning) {
+    exportNote.textContent = t.controls.exportWait;
+    return;
+  }
+  btnExportRun.disabled = true;
+  exportNote.textContent = t.controls.exportBusy;
+  // let the label paint before the heavy render
+  await new Promise(r => setTimeout(r, 60));
+  try {
+    const result = await imageExporter.exportImage({
+      size: exportSize.value,
+      mode: exportMode.value,
+      caption: exportCaptionBox.checked
+    });
+    imageExporter.download(result);
+    exportNote.textContent = `${t.controls.exportDone} · ${result.width}×${result.height}`;
+  } catch (err) {
+    console.error("Image export failed", err);
+    exportNote.textContent = t.controls.exportFail;
+  } finally {
+    btnExportRun.disabled = false;
+  }
+});
+
+function syncExportLabels() {
+  const t = I18N[currentLang].controls;
+  document.getElementById("tip-export").textContent = t.exportTip;
+  document.getElementById("lbl-export-head").textContent = t.exportHead;
+  document.getElementById("lbl-export-size").textContent = t.exportSizeLabel;
+  document.getElementById("lbl-export-mode").textContent = t.exportModeLabel;
+  document.getElementById("lbl-export-caption").textContent = t.exportCaptionLabel;
+  btnExportRun.textContent = t.exportRun;
+  [...exportSize.options].forEach(o => { o.textContent = t.exportSizes[o.value]; });
+  [...exportMode.options].forEach(o => { o.textContent = t.exportModes[o.value]; });
+  exportNote.textContent = "";
+}
+
 function syncSoundControl() {
   const on = isSoundEnabled();
   const t = I18N[currentLang];
@@ -1736,6 +1844,7 @@ function applyLanguage(lang) {
   lblBrightness.textContent = t.controls.brightnessLabel;
   brightnessRange.setAttribute("aria-label", t.controls.brightnessLabel);
   btnBrightnessReset.textContent = t.controls.brightnessReset;
+  syncExportLabels();
   syncSoundControl();
   navSelectedLabel.textContent = t.controls.selectedLabel;
   interactionHint.innerHTML = t.controls.hint;

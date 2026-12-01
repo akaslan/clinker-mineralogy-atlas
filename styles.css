@@ -1318,3 +1318,19 @@ body.anatomy-active .morph-state {
   line-height: 1.4;
   opacity: 0.65;
 }
+
+/* Image export popover */
+#btn-export.active .tool-tip { opacity: 0; pointer-events: none; }
+.export-popover { width: 224px; }
+.export-field { display: grid; gap: 4px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.export-field select {
+  height: 28px; border-radius: 4px; border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.06); color: var(--text);
+  font-size: 11px; letter-spacing: 0; text-transform: none; padding: 0 6px; cursor: pointer; color-scheme: dark;
+}
+.export-field select option { color: #0b1424; }
+.export-check { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text); cursor: pointer; }
+.export-check input { accent-color: var(--accent); }
+.export-run { height: 30px; color: #fff; border-color: var(--hairline-bright); background: var(--accent-soft); }
+.export-run:disabled { opacity: .55; cursor: progress; }
+.export-note { margin: 0; min-height: 14px; font-size: 10px; line-height: 1.35; color: var(--muted); }

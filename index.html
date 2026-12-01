@@ -154,6 +154,31 @@
         <svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.7 14.8A8 8 0 1 0 6.3 6.3L4 10"/></svg>
         <span class="tool-tip" id="tip-reset">Kamerayı sıfırla</span>
       </button>
+      <div class="dock-pop-wrap">
+        <button class="tool-btn" id="btn-export" aria-pressed="false" aria-controls="export-popover">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+          <span class="tool-tip" id="tip-export">Görüntüyü indir</span>
+        </button>
+        <div class="brightness-popover export-popover" id="export-popover" aria-hidden="true">
+          <div class="brightness-head"><span id="lbl-export-head">Görüntü indir</span></div>
+          <label class="export-field"><span id="lbl-export-size">Boyut</span>
+            <select id="export-size">
+              <option value="standard">Standart · 1920 px</option>
+              <option value="high">Yüksek · 3840 px</option>
+              <option value="print">Baskı · A4 300 dpi</option>
+            </select>
+          </label>
+          <label class="export-field"><span id="lbl-export-mode">Renkler</span>
+            <select id="export-mode">
+              <option value="screen">Ekran (koyu zemin)</option>
+              <option value="print">Baskı (açık zemin)</option>
+            </select>
+          </label>
+          <label class="export-check"><input type="checkbox" id="export-caption" checked /><span id="lbl-export-caption">Alt yazı bandı</span></label>
+          <button type="button" class="brightness-reset-btn export-run" id="btn-export-run">PNG indir</button>
+          <p class="export-note" id="export-note" aria-live="polite"></p>
+        </div>
+      </div>
       <button class="tool-btn" id="btn-anatomy" aria-pressed="false">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
         <span class="tool-tip" id="tip-anatomy">Mikroyapı etiketleri</span>

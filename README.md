@@ -33,7 +33,10 @@
 6. **Hammadde & Mineral Katkı Kütüphanesi (16 malzeme)**
    - Alçıtaşı, kalker, tras, YFC, uçucu kül, silis dumanı, demir cevheri, çelik cürufu, kil, marn, boksit, silis kumu ve diğerleri için 3D parçacık numunesi, kristal morfolojisi, SEM-BSE notları, proses riski ve ilgili literatür bağlantıları.
 
-7. **Ses ve Görünüm**
+7. **Görüntü İndirme (PNG)**
+   - Sağ araç çubuğundaki indirme düğmesiyle mevcut 3D veya Ono kesit görünümü yüksek çözünürlükte (1920 px, 3840 px veya A4 300 dpi) indirilir. **Ekran** (koyu zemin) veya **Baskı** (açık zemin, mürekkep dostu) renkleri seçilebilir. İsteğe bağlı alt yazı bandı numune adını, faz renk anahtarını, Bogue değerlerini ve "model görüntü" notunu taşır. Her şey tarayıcıda üretilir; veri sunucuya gönderilmez. PNG sRGB'dir, CMYK dönüşümü harici araç gerektirir.
+
+8. **Ses ve Görünüm**
    - İsteğe bağlı, varsayılan olarak kapalı ses: parçacıkların saçılıp toplanması sesle eşlik edilir (Web Audio ile üretilir, harici ses dosyası yoktur). Parlaklık ayarı ve simülatör panelini gizleyip 3D'yi inceleme modu.
 
 ---
