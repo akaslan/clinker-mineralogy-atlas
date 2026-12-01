@@ -16,6 +16,10 @@ uniform float uExplode;
 uniform float uMicroscopeMode;
 uniform float uSliceZ;
 uniform float uReducingTint;
+uniform vec3 uPalCur[6];
+uniform vec3 uPalTgt[6];
+uniform float uPalCurOn;
+uniform float uPalTgtOn;
 
 attribute vec3 aPositionB;
 attribute vec4 aMetaA;
@@ -167,47 +171,48 @@ vec3 clinkerColor3D(int shape, vec4 meta, vec3 p, vec3 flow) {
     return mix(vec3(0.48, 0.58, 0.72), vec3(0.84, 0.92, 1.02), meta.y);
   }
   if (r < 4.5) {
-    // Free CaO (hot coral-red hazard) vs Periclase MgO (pale rose-violet, meta.z > 0.65)
+    // Free CaO (hot red) vs Periclase MgO (pale rose, meta.z > 0.65); both sit under the red f-CaO & MgO chip
     if (meta.z > 0.65) {
-      return mix(vec3(0.76, 0.48, 0.94), vec3(0.96, 0.78, 1.04), meta.y);
+      return mix(vec3(0.98, 0.52, 0.56), vec3(1.06, 0.76, 0.76), meta.y);
     }
     return mix(vec3(0.94, 0.22, 0.08), vec3(1.12, 0.52, 0.12), meta.y);
   }
   // Open pores & trace paths
-  return mix(vec3(0.05, 0.38, 0.52), vec3(0.18, 0.76, 0.90), meta.y);
+  return mix(vec3(0.08, 0.58, 0.52), vec3(0.20, 0.86, 0.78), meta.y);
 }
 
 vec3 hydrationColor3D(int shape, vec4 meta) {
   float r = meta.x;
   float isScm = shape == 4 ? 1.0 : 0.0;
   if (r < 0.5) {
-    return isScm > 0.5
-      ? mix(vec3(0.10, 0.58, 0.72), vec3(0.28, 0.88, 0.96), meta.y)
-      : mix(vec3(0.76, 0.42, 0.08), vec3(1.02, 0.72, 0.22), meta.y);
+    // Unreacted clinker core: amber (chip #f59e0b), dimmer in blended SCM pastes
+    vec3 c = mix(vec3(0.76, 0.42, 0.08), vec3(1.02, 0.72, 0.22), meta.y);
+    return mix(c, c * 0.82, isScm);
   }
   if (r < 1.5) {
-    return isScm > 0.5
-      ? mix(vec3(0.06, 0.68, 0.56), vec3(0.30, 1.04, 0.84), meta.y)
-      : mix(vec3(0.04, 0.52, 0.72), vec3(0.18, 0.94, 0.86), meta.y);
+    // C-S-H gel: teal (chip #14b8a6)
+    return mix(vec3(0.05, 0.56, 0.50), vec3(0.16, 0.86, 0.78), meta.y);
   }
   if (r < 2.5) {
-    return mix(vec3(0.32, 0.78, 1.04), vec3(0.86, 0.98, 1.12), meta.y);
+    // Ettringite AFt: light sky blue (chip #7dd3fc)
+    return mix(vec3(0.36, 0.76, 1.00), vec3(0.62, 0.90, 1.06), meta.y);
   }
   if (r < 3.5) {
-    return isScm > 0.5
-      ? mix(vec3(0.56, 0.36, 0.14), vec3(0.82, 0.60, 0.28), meta.y)
-      : mix(vec3(0.86, 0.60, 0.06), vec3(1.10, 0.90, 0.28), meta.y);
+    // Portlandite: light yellow plates (chip #fde047), fewer in SCM pastes
+    vec3 c = mix(vec3(0.92, 0.80, 0.20), vec3(1.08, 0.96, 0.42), meta.y);
+    return mix(c, c * 0.86, isScm);
   }
   if (r < 4.5) {
-    // Gypsum/ferrite in hydration vs SCM pozzolanic particles in LC3
+    // SCM / sulfate (purple chip #c084fc). In SCM pastes fly ash = orange, slag = purple, calcined clay = green.
     if (isScm > 0.5) {
       if (meta.z < 0.35) return mix(vec3(0.88, 0.42, 0.14), vec3(1.08, 0.70, 0.26), meta.y); // Fly-ash
-      if (meta.z < 0.70) return mix(vec3(0.56, 0.22, 0.88), vec3(0.86, 0.46, 1.06), meta.y); // Slag
+      if (meta.z < 0.70) return mix(vec3(0.62, 0.34, 0.92), vec3(0.82, 0.56, 1.02), meta.y); // Slag
       return mix(vec3(0.18, 0.82, 0.46), vec3(0.58, 1.06, 0.74), meta.y); // Calcined clay
     }
-    return mix(vec3(0.76, 0.24, 0.52), vec3(0.98, 0.52, 0.74), meta.y);
+    return mix(vec3(0.62, 0.34, 0.92), vec3(0.82, 0.56, 1.02), meta.y);
   }
-  return mix(vec3(0.04, 0.50, 0.92), vec3(0.24, 0.92, 1.08), meta.y);
+  // Capillary pores: blue (chip #3b82f6)
+  return mix(vec3(0.12, 0.36, 0.88), vec3(0.30, 0.60, 1.04), meta.y);
 }
 
 vec3 onoMicroscopeColor(int shape, vec4 meta, vec3 flow) {
@@ -240,6 +245,15 @@ vec3 onoMicroscopeColor(int shape, vec4 meta, vec3 flow) {
   if (r < 3.5) return vec3(0.86, 0.80, 0.60);
   if (r < 4.5) return vec3(0.76, 0.48, 0.28);
   return vec3(0.06, 0.07, 0.10);
+}
+
+// Raw-material specimens: colours come straight from the same per-phase palette the legend chips use.
+vec3 paletteShade(vec3 base, vec4 meta) {
+  return base * mix(0.82, 1.12, meta.y);
+}
+vec3 paletteColor(bool target, vec4 meta) {
+  int i = int(clamp(floor(meta.x + 0.5), 0.0, 5.0));
+  return paletteShade(target ? uPalTgt[i] : uPalCur[i], meta);
 }
 
 vec3 shapeColor(int shape, vec4 meta, vec3 p, vec3 flow) {
@@ -410,8 +424,8 @@ void main() {
   // Slice distance in local space for 2D Ono Reflected Light Microscope mode
   vSliceDist = abs(p.z - uSliceZ);
 
-  vec3 colorA = shapeColor(uCurrentShape, metaA, pA, flowA);
-  vec3 colorB = shapeColor(uTargetShape, metaB, pB, flowB);
+  vec3 colorA = uPalCurOn > 0.5 ? mix(paletteColor(false, metaA), vec3(dot(paletteColor(false, metaA), vec3(0.33))), uMicroscopeMode * 0.55) : shapeColor(uCurrentShape, metaA, pA, flowA);
+  vec3 colorB = uPalTgtOn > 0.5 ? mix(paletteColor(true, metaB), vec3(dot(paletteColor(true, metaB), vec3(0.33))), uMicroscopeMode * 0.55) : shapeColor(uTargetShape, metaB, pB, flowB);
   vColor = mix(colorA, colorB, flight);
 
   float alphaA = shapeAlpha(uCurrentShape, metaA);

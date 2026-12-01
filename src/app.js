@@ -382,8 +382,22 @@ const sharedUniforms = {
   uExplode: { value: 0.0 },
   uMicroscopeMode: { value: 0.0 },
   uSliceZ: { value: 0.0 },
-  uReducingTint: { value: 0.0 }
+  uReducingTint: { value: 0.0 },
+  // Raw-material specimens are coloured from their legend palette (cur = outgoing, tgt = incoming)
+  uPalCur: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 1, 1)) },
+  uPalTgt: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 1, 1)) },
+  uPalCurOn: { value: 0.0 },
+  uPalTgtOn: { value: 0.0 }
 };
+
+function hexToVec(hex, out) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return out.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+function setPalette(uniform, material) {
+  if (!material) return;
+  material.phaseColors.forEach((hex, i) => hexToVec(hex, uniform.value[i]));
+}
 
 const baseMaterial = new THREE.ShaderMaterial({
   uniforms: { ...sharedUniforms, uPointScale: { value: 0.92 } },
@@ -508,7 +522,7 @@ function renderPhaseControls() {
     }));
     shares = getRawMaterialShares(activeShapeData);
   } else {
-    const groupKey = isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
+    const groupKey = activeStyleId === 4 ? "scm" : isHydrationStyle(activeStyleId) ? "hydration" : "clinker";
     phases = t.PHASE_GROUPS[groupKey];
     shares = getPhaseShares(activeStyleId, activeEvalResult);
   }
@@ -553,6 +567,7 @@ function renderPhaseControls() {
   } else {
     phaseActiveDesc.textContent = "";
   }
+  renderOnoLegend();
 }
 
 function setIsolatedRegion(regionId) {
@@ -647,10 +662,17 @@ function renderOnoLegend() {
   lblOnoSlice.textContent = t.ono.sliceLabel;
   lblOnoScale.textContent = t.ono.scaleText;
   onoLegend.replaceChildren();
-  t.ono.legendItems.forEach(item => {
+  let items = t.ono.legendItems;
+  if (activeRawMaterial) {
+    const ml = activeRawMaterial[currentLang];
+    items = ml.phases.map((name, i) => ({ name, color: activeRawMaterial.phaseColors[i], note: "" }));
+  } else if (isHydrationStyle(activeStyleId)) {
+    items = t.ono.legendItemsHydrated;
+  }
+  items.forEach(item => {
     const el = document.createElement("div");
     el.className = "ono-legend-item";
-    el.innerHTML = `<span class="ono-swatch" style="background:${item.color}"></span><div><strong>${item.name}</strong> · ${item.note}</div>`;
+    el.innerHTML = `<span class="ono-swatch" style="background:${item.color}"></span><div><strong>${item.name}</strong>${item.note ? ` · ${item.note}` : ""}</div>`;
     onoLegend.appendChild(el);
   });
 }
@@ -1492,6 +1514,10 @@ function morphToShapeData(nextData, nextStyleId, nextSpecimenIndex, nextEvalRes,
   sharedUniforms.uCurrentShape.value = activeStyleId;
   sharedUniforms.uTargetShape.value = nextStyleId;
   sharedUniforms.uReducingTint.value = nextEvalRes.process?.reducingLevel ?? 0;
+  setPalette(sharedUniforms.uPalCur, activeRawMaterial);
+  sharedUniforms.uPalCurOn.value = activeRawMaterial ? 1 : 0;
+  setPalette(sharedUniforms.uPalTgt, rawMat);
+  sharedUniforms.uPalTgtOn.value = rawMat ? 1 : 0;
 
   pendingTargetData = nextData;
   pendingTargetStyleId = nextStyleId;
@@ -1832,6 +1858,10 @@ function animate(frameTime = performance.now()) {
 
       sharedUniforms.uCurrentShape.value = activeStyleId;
       sharedUniforms.uTargetShape.value = activeStyleId;
+      setPalette(sharedUniforms.uPalCur, activeRawMaterial);
+      sharedUniforms.uPalCurOn.value = activeRawMaterial ? 1 : 0;
+      sharedUniforms.uPalTgtOn.value = activeRawMaterial ? 1 : 0;
+      setPalette(sharedUniforms.uPalTgt, activeRawMaterial);
       isolatedRegion = -1;
       sharedUniforms.uIsolateRegion.value = -1.0;
 

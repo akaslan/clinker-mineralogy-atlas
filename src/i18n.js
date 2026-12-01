@@ -62,12 +62,21 @@ export const I18N = {
       sliceLabel: "Kesit Derinliği (Z)",
       scaleText: "50 µm (HF Buharı / Nital Dağlama)",
       legendTitle: "Reflekte Işık Renk Anahtarı",
+      legendItemsHydrated: [
+        { name: "Klinker çekirdeği", color: "#b8a385", note: "Açık kahve-bej susuz taneler" },
+        { name: "C-S-H jeli", color: "#668a9e", note: "Mavi-gri ince matris" },
+        { name: "Etrenjit (AFt)", color: "#c7e6f5", note: "Soluk mavi iğneler" },
+        { name: "Portlandit", color: "#dbcc99", note: "Bej altıgen plakalar" },
+        { name: "Sülfat / Mineral katkı", color: "#c27a47", note: "Turuncu-kahve taneler" },
+        { name: "Kapiler gözenek", color: "#12151d", note: "Koyu reçine boşluklar" }
+      ],
       legendItems: [
         { name: "Alit (C₃S)", color: "#7690a8", note: "Mavi-kahve köşeli altıgenler" },
         { name: "Belit (C₂S)", color: "#a37038", note: "İkiz lamelli amber yuvarlaklar" },
         { name: "Alüminat (C₃A)", color: "#524d57", note: "Koyu gri ara matris / çıtalar" },
         { name: "Ferrit (C₄AF)", color: "#e0e5f0", note: "Yüksek yansımalı parlak beyaz" },
         { name: "Serbest Kireç (f-CaO)", color: "#d98547", note: "Yanardöner amber kürecikler" },
+        { name: "Periklaz (MgO)", color: "#c2adb8", note: "Soluk pembe-gri kabartma" },
         { name: "Gözenek", color: "#12151d", note: "Koyu reçine boşluklar" }
       ]
     },
@@ -326,15 +335,23 @@ export const I18N = {
         { id: 1, code: "C₂S", name: "Belit (C₂S)", color: "#f59e0b", desc: "İkiz lamelli geç dayanım fazı" },
         { id: 2, code: "C₃A", name: "Alüminat (C₃A)", color: "#a855f7", desc: "Priz & su ihtiyacı belirleyici ara faz" },
         { id: 3, code: "C₄AF", name: "Ferrit (C₄AF)", color: "#94a3b8", desc: "1450 °C sıvı faz & kaplama matrisi" },
-        { id: 4, code: "f-CaO", name: "f-CaO & MgO", color: "#ef4444", desc: "Genleşme / pişme kalitesi göstergesi" },
+        { id: 4, code: "f-CaO", name: "f-CaO & MgO", color: "#ef4444", desc: "Kırmızı: serbest kireç · açık pembe: periklaz (MgO) — genleşme / pişme kalitesi göstergesi" },
         { id: 5, code: "Gözenek", name: "Gözenek", color: "#2dd4bf", desc: "Öğütülebilirlik mikro gözenek ağı" }
       ],
       hydration: [
         { id: 0, code: "Klinker", name: "Klinker Çekirdeği", color: "#f59e0b", desc: "Kalan C₃S / C₂S susuz çekirdeği" },
         { id: 1, code: "C-S-H", name: "C-S-H Jeli", color: "#14b8a6", desc: "Dayanım sağlayan lifli bağlayıcı ağ" },
         { id: 2, code: "AFt", name: "Etrenjit (AFt)", color: "#7dd3fc", desc: "Işınsal priz düzenleyici iğneler" },
-        { id: 3, code: "Ca(OH)₂", name: "Portlandit", color: "#eab308", desc: "Altıgen kalsiyum hidroksit plakaları" },
+        { id: 3, code: "Ca(OH)₂", name: "Portlandit", color: "#fde047", desc: "Altıgen kalsiyum hidroksit plakaları" },
         { id: 4, code: "SCM/SO₄", name: "Mineral Katkı / Sülfat", color: "#c084fc", desc: "Puzolanik taneler / sülfat rezervi" },
+        { id: 5, code: "Kapiler", name: "Kapiler Ağ", color: "#3b82f6", desc: "İyon difüzyon kanalları" }
+      ],
+      scm: [
+        { id: 0, code: "Klinker", name: "Klinker Çekirdeği", color: "#f59e0b", desc: "Kalan C₃S / C₂S susuz çekirdeği" },
+        { id: 1, code: "C-S-H", name: "C-S-H Jeli", color: "#14b8a6", desc: "Dayanım sağlayan lifli bağlayıcı ağ" },
+        { id: 2, code: "AFt", name: "Etrenjit (AFt)", color: "#7dd3fc", desc: "Işınsal priz düzenleyici iğneler" },
+        { id: 3, code: "Ca(OH)₂", name: "Portlandit", color: "#fde047", desc: "Altıgen kalsiyum hidroksit plakaları (SCM ile tüketilir)" },
+        { id: 4, code: "SCM", name: "Mineral Katkı", color: "linear-gradient(90deg,#fb923c,#a855f7,#34d399)", desc: "Turuncu: uçucu kül · mor: cüruf · yeşil: kalsine kil" },
         { id: 5, code: "Kapiler", name: "Kapiler Ağ", color: "#3b82f6", desc: "İyon difüzyon kanalları" }
       ]
     },
@@ -880,12 +897,21 @@ export const I18N = {
       sliceLabel: "Section Depth (Z)",
       scaleText: "50 µm (HF-Vapor / Nital Etched)",
       legendTitle: "Reflected-Light Etch Key",
+      legendItemsHydrated: [
+        { name: "Clinker core", color: "#b8a385", note: "Light tan-brown unreacted grains" },
+        { name: "C-S-H gel", color: "#668a9e", note: "Blue-grey fine matrix" },
+        { name: "Ettringite (AFt)", color: "#c7e6f5", note: "Pale blue needles" },
+        { name: "Portlandite", color: "#dbcc99", note: "Beige hexagonal plates" },
+        { name: "Sulfate / SCM", color: "#c27a47", note: "Orange-brown grains" },
+        { name: "Capillary pores", color: "#12151d", note: "Dark resin-filled voids" }
+      ],
       legendItems: [
         { name: "Alite (C₃S)", color: "#7690a8", note: "Tan/blue euhedral hexagons" },
         { name: "Belite (C₂S)", color: "#a37038", note: "Amber twin-striated ovoids" },
         { name: "Aluminate (C₃A)", color: "#524d57", note: "Medium-dark interstitial laths" },
         { name: "Ferrite (C₄AF)", color: "#e0e5f0", note: "Bright high-reflectance matrix" },
         { name: "Free CaO", color: "#d98547", note: "Iridescent amber spheroids" },
+        { name: "Periclase (MgO)", color: "#c2adb8", note: "Pale pink-grey relief" },
         { name: "Pores", color: "#12151d", note: "Dark resin-filled voids" }
       ]
     },
@@ -1144,15 +1170,23 @@ export const I18N = {
         { id: 1, code: "C₂S", name: "Belite (C₂S)", color: "#f59e0b", desc: "Twin-striated late strength phase" },
         { id: 2, code: "C₃A", name: "Aluminate (C₃A)", color: "#a855f7", desc: "Setting & rheology interstitial phase" },
         { id: 3, code: "C₄AF", name: "Ferrite (C₄AF)", color: "#94a3b8", desc: "1450 °C liquid phase & coating matrix" },
-        { id: 4, code: "f-CaO", name: "f-CaO & MgO", color: "#ef4444", desc: "Soundness / burnability indicator" },
+        { id: 4, code: "f-CaO", name: "f-CaO & MgO", color: "#ef4444", desc: "Red: free lime · pale pink: periclase (MgO) — soundness / burnability indicator" },
         { id: 5, code: "Pores", name: "Pores", color: "#2dd4bf", desc: "Grindability micro-pore network" }
       ],
       hydration: [
         { id: 0, code: "Clinker", name: "Clinker Core", color: "#f59e0b", desc: "Unreacted C₃S / C₂S grain cores" },
         { id: 1, code: "C-S-H", name: "C-S-H Gel", color: "#14b8a6", desc: "Strength-building fibrillar binder" },
         { id: 2, code: "AFt", name: "Ettringite (AFt)", color: "#7dd3fc", desc: "Acicular setting-control needles" },
-        { id: 3, code: "Ca(OH)₂", name: "Portlandite", color: "#eab308", desc: "Hexagonal calcium hydroxide plates" },
+        { id: 3, code: "Ca(OH)₂", name: "Portlandite", color: "#fde047", desc: "Hexagonal calcium hydroxide plates" },
         { id: 4, code: "SCM/SO₄", name: "SCM / Sulfate", color: "#c084fc", desc: "Pozzolan grains / sulfate reserve" },
+        { id: 5, code: "Capillary", name: "Capillary Pore", color: "#3b82f6", desc: "Ion transport pore channels" }
+      ],
+      scm: [
+        { id: 0, code: "Clinker", name: "Clinker Core", color: "#f59e0b", desc: "Unreacted C₃S / C₂S grain cores" },
+        { id: 1, code: "C-S-H", name: "C-S-H Gel", color: "#14b8a6", desc: "Strength-building fibrillar binder" },
+        { id: 2, code: "AFt", name: "Ettringite (AFt)", color: "#7dd3fc", desc: "Acicular setting-control needles" },
+        { id: 3, code: "Ca(OH)₂", name: "Portlandite", color: "#fde047", desc: "Hexagonal calcium hydroxide plates (consumed by SCMs)" },
+        { id: 4, code: "SCM", name: "SCM", color: "linear-gradient(90deg,#fb923c,#a855f7,#34d399)", desc: "Orange: fly ash · purple: slag · green: calcined clay" },
         { id: 5, code: "Capillary", name: "Capillary Pore", color: "#3b82f6", desc: "Ion transport pore channels" }
       ]
     },
